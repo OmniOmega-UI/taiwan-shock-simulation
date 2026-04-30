@@ -79,7 +79,7 @@ Their tag mix (which postures they leaned on across the 6 decisions): aggressive
 
 Their alignment with the three voices in the tweet feed: Trump=${alignmentTracker.trump}, Xi=${alignmentTracker.xi}, Fagan=${alignmentTracker.fagan} (each out of 6).
 
-Write a personalized 1-page reflection (450–600 words) that:
+Write a personalized reflection (350–500 words, 4–5 paragraphs) that:
 1. Names the TWO specific load-bearing decisions in their log — the choices that did the most to shape their ending. Cite the day and the choice text.
 2. Traces their implicit theory of supply chain resilience (or absence of one) using your actual MLD-605 frameworks. Cite specific class numbers and concepts (e.g., "Class 5's resilience-vs-agility framing", "Class 11's friend-shoring cost-benefit test", "Chapter 9 of the textbook").
 3. Names ONE thing they got pedagogically right and ONE thing they missed — be specific, reference their actual choices, no generic prose.
@@ -193,7 +193,7 @@ module.exports = async function handler(req, res) {
       case 'debrief':
         system = debriefSystemPrompt(payload);
         userMessage = 'Write the personalized debrief now, in Prof. Fagan\'s voice.';
-        maxTokens = 1500;
+        maxTokens = 1100;
         break;
       case 'shock':
         system = shockSystemPrompt(payload);

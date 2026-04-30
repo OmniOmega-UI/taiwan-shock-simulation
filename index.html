@@ -1146,12 +1146,14 @@
    ============================================================ */
 const AGENTIC_API_BASE = window.location.origin;
 let AGENTIC_ENABLED = true;
-const AGENTIC_TIMEOUT_MS = 25000;
+// Per-mode timeouts — debrief runs longest (Sonnet generating ~1000-1500 tokens)
+const AGENTIC_TIMEOUTS = { debrief: 90000, 'office-hours': 60000, shock: 20000 };
 
 async function callAgentic(mode, payload){
   if(!AGENTIC_ENABLED) throw new Error('agentic_disabled');
+  const timeoutMs = AGENTIC_TIMEOUTS[mode] || 30000;
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), AGENTIC_TIMEOUT_MS);
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try{
     const resp = await fetch(`${AGENTIC_API_BASE}/api/claude`, {
       method: 'POST',
@@ -1170,7 +1172,10 @@ async function callAgentic(mode, payload){
   }catch(err){
     clearTimeout(t);
     console.warn(`[agentic] ${mode} failed:`, err.message || err);
-    if(err.name === 'AbortError' || (err.message && err.message.includes('agentic_http_5'))){
+    // Only disable agentic for unrecoverable errors (auth failure, missing API key).
+    // Timeouts and transient 5xx errors should NOT cascade-disable other features.
+    const msg = err.message || '';
+    if(msg.includes('agentic_http_401') || msg.includes('agentic_http_403') || msg.includes('API_KEY')){
       AGENTIC_ENABLED = false;
     }
     throw err;
