@@ -523,6 +523,68 @@
   .log-entry .pick{font-size:13px;color:var(--ink-2);line-height:1.5}
   .log-entry .pick b{color:var(--ink);display:block}
 
+  /* ======== AGENTIC DEBRIEF LOADER ======== */
+  .debrief-loader{padding:24px 0;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+  .debrief-loader-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;font-weight:600}
+  .debrief-loader-dots{display:flex;gap:8px}
+  .debrief-loader-dots span{width:8px;height:8px;background:var(--gold);border-radius:50%;animation:debriefDot 1.2s infinite ease-in-out}
+  .debrief-loader-dots span:nth-child(2){animation-delay:0.2s}
+  .debrief-loader-dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes debriefDot{0%,80%,100%{opacity:0.3;transform:scale(0.8)}40%{opacity:1;transform:scale(1.1)}}
+
+  .ending-narrative.debrief-ai-active .debrief-ai-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;font-weight:600;margin-bottom:18px;padding:6px 12px;border:1px solid var(--gold);display:inline-block;background:rgba(212,169,73,0.05)}
+  .ending-narrative.debrief-ai-active p{animation:debriefFadeIn .6s ease-out forwards;opacity:0}
+  .ending-narrative.debrief-ai-active p:nth-child(2){animation-delay:0.1s}
+  .ending-narrative.debrief-ai-active p:nth-child(3){animation-delay:0.2s}
+  .ending-narrative.debrief-ai-active p:nth-child(4){animation-delay:0.3s}
+  .ending-narrative.debrief-ai-active p:nth-child(5){animation-delay:0.4s}
+  .ending-narrative.debrief-ai-active p:nth-child(n+6){animation-delay:0.5s}
+  @keyframes debriefFadeIn{to{opacity:1}}
+
+  /* ======== OFFICE HOURS CHAT PANEL ======== */
+  .office-hours-panel{background:var(--panel);border:1px solid var(--line);border-left:3px solid #a51c30;padding:0;margin-top:30px;overflow:hidden}
+  .oh-header{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line);background:rgba(165,28,48,0.04)}
+  .oh-avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;background:#a51c30;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-family:Inter,sans-serif;font-weight:700;font-size:14px}
+  .oh-avatar img{width:100%;height:100%;object-fit:cover}
+  .oh-avatar::before{content:"MF";display:block}
+  .oh-avatar img + ::before, .oh-avatar:has(img) ::before{display:none}
+  .oh-avatar:has(img){color:transparent}
+  .oh-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .oh-name{font-size:15px;font-weight:700;color:var(--ink)}
+  .oh-sub{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+  .oh-messages{padding:18px 22px;display:flex;flex-direction:column;gap:14px;max-height:520px;overflow-y:auto}
+  .oh-msg{display:flex;gap:10px;animation:msgIn .3s ease-out}
+  @keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .oh-msg.fagan{justify-content:flex-start}
+  .oh-msg.student{justify-content:flex-end}
+  .oh-msg-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#a51c30;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-family:Inter,sans-serif;font-weight:700;font-size:11px}
+  .oh-msg-avatar img{width:100%;height:100%;object-fit:cover}
+  .oh-msg-bubble{padding:11px 14px;font-size:14px;line-height:1.5;max-width:75%;white-space:pre-wrap;word-wrap:break-word}
+  .oh-msg.fagan .oh-msg-bubble{background:rgba(165,28,48,0.10);border:1px solid rgba(165,28,48,0.35);color:var(--ink)}
+  .oh-msg.student .oh-msg-bubble{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);text-align:left}
+  .oh-input-form{display:flex;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:rgba(0,0,0,0.2)}
+  .oh-input{flex:1;background:#000;border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:14px;padding:10px 12px;resize:vertical;min-height:40px}
+  .oh-input:focus{outline:0;border-color:var(--gold)}
+  .oh-input:disabled{opacity:0.5;cursor:not-allowed}
+  .oh-send{padding:0 18px;font-size:13px;align-self:stretch}
+  .oh-status{padding:0 22px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--ink-3);min-height:18px;display:flex;align-items:center;gap:8px}
+  .oh-typing{display:inline-flex;gap:4px}
+  .oh-typing span{width:5px;height:5px;background:var(--gold);border-radius:50%;animation:debriefDot 1.2s infinite ease-in-out}
+  .oh-typing span:nth-child(2){animation-delay:0.2s}
+  .oh-typing span:nth-child(3){animation-delay:0.4s}
+
+  @media (max-width: 600px){
+    .oh-msg-bubble{max-width:85%;font-size:13px}
+    .oh-header{padding:14px 16px}
+    .oh-messages{padding:14px 16px;max-height:420px}
+    .oh-input-form{padding:12px 16px;flex-wrap:wrap}
+    .oh-send{width:100%;padding:10px}
+  }
+  @media print{
+    .office-hours-panel{display:none !important}
+    .debrief-loader{display:none !important}
+  }
+
   /* ======== FOOTER ======== */
   .footer{margin-top:auto;padding-top:40px;font-size:11px;color:var(--ink-3);letter-spacing:.08em;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-bottom:6px}
 
@@ -1077,6 +1139,45 @@
 
 <script>
 /* ============================================================
+   AGENTIC API CONFIG
+   Auto-detects the deployment URL so the frontend calls /api/claude
+   on the same Vercel project. If any call fails persistently the
+   session falls back to static content — simulation remains playable.
+   ============================================================ */
+const AGENTIC_API_BASE = window.location.origin;
+let AGENTIC_ENABLED = true;
+const AGENTIC_TIMEOUT_MS = 25000;
+
+async function callAgentic(mode, payload){
+  if(!AGENTIC_ENABLED) throw new Error('agentic_disabled');
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), AGENTIC_TIMEOUT_MS);
+  try{
+    const resp = await fetch(`${AGENTIC_API_BASE}/api/claude`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, payload }),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    if(!resp.ok){
+      const errText = await resp.text().catch(() => '');
+      throw new Error(`agentic_http_${resp.status}: ${errText.slice(0,200)}`);
+    }
+    const data = await resp.json();
+    if(data.error && data.fallback) throw new Error(`agentic_fallback: ${data.error}`);
+    return data;
+  }catch(err){
+    clearTimeout(t);
+    console.warn(`[agentic] ${mode} failed:`, err.message || err);
+    if(err.name === 'AbortError' || (err.message && err.message.includes('agentic_http_5'))){
+      AGENTIC_ENABLED = false;
+    }
+    throw err;
+  }
+}
+
+/* ============================================================
    STATE
    ============================================================ */
 const STATE = {
@@ -1096,7 +1197,9 @@ const STATE = {
   // News shock state
   shownShocks: [],
   shockTimeouts: [],
-  activeToasts: []
+  activeToasts: [],
+  // Office hours chat history (for ending screen)
+  officeHoursHistory: []
 };
 
 const ROLES = {
@@ -1740,14 +1843,42 @@ const TOAST_DOCK_MS = 500;
 const TOAST_TOP_PX = 90;
 const TOAST_GAP_PX = 16;
 
-function fireShockPopIn(){
+async function fireShockPopIn(){
   // Don't fire if timer has stopped
   if(!STATE.timerInterval) return;
   // Safety: never fire within 6s of expiry
   if(STATE.timerSecondsLeft < 6) return;
 
-  const shock = pickNewsShock(true); // force-fire
-  if(!shock) return;
+  // Try the AI first for a contextual shock; fall back to the static pool on any failure
+  let shock = null;
+  if(AGENTIC_ENABLED){
+    try{
+      const scene = SCENES[STATE.step];
+      const data = await callAgentic('shock', {
+        role: STATE.role && ROLES[STATE.role] ? ROLES[STATE.role].name : STATE.role,
+        sceneIndex: STATE.step,
+        sceneTitle: scene ? scene.day : `Scene ${STATE.step+1}`,
+        recentChoices: (STATE.log || []).slice(-3),
+        tagCounts: STATE.tagCounts,
+        aggressiveCount: STATE.aggressiveCount,
+        alignmentTracker: STATE.tweetAlignment
+      });
+      if(data && data.shock){
+        const ai = data.shock;
+        // Avoid duplicates by headline (AI shocks have no index)
+        if(!STATE.shownShocks.includes(ai.headline)){
+          STATE.shownShocks.push(ai.headline);
+          shock = ai;
+        }
+      }
+    }catch(e){
+      // fall through to static
+    }
+  }
+  if(!shock){
+    shock = pickNewsShock(true);
+    if(!shock) return;
+  }
 
   // Calculate +Xs timestamp (elapsed seconds since scene started)
   const elapsedS = 90 - STATE.timerSecondsLeft;
@@ -2875,6 +3006,7 @@ function paintEnding(e){
   document.getElementById('ending-art').innerHTML = e.art || '';
   document.getElementById('ending-title').textContent = e.title;
   document.getElementById('ending-quadrant').textContent = e.quadrant;
+  // Static narrative shown immediately as fallback; AI debrief will replace it if available
   document.getElementById('ending-narrative').innerHTML = e.narrative;
   document.getElementById('ending-debrief').innerHTML = e.debrief;
   document.getElementById('ending-questions').innerHTML = e.questions.map(q=>`<li>${q}</li>`).join('');
@@ -2900,6 +3032,154 @@ function paintEnding(e){
   document.getElementById('ending-alignment').innerHTML = renderAlignmentTracker();
 
   document.getElementById('topbar-status').textContent = `// ${ROLES[STATE.role||'openai'].name.toUpperCase()} · DEBRIEF`;
+
+  // Mount the office-hours chat panel + kick off the AI debrief request
+  mountOfficeHoursPanel(e);
+  requestPersonalizedDebrief(e);
+}
+
+/* ============================================================
+   AI DEBRIEF — replaces the static narrative with a personalized
+   1-page reflection generated by Prof. Fagan persona.
+   ============================================================ */
+async function requestPersonalizedDebrief(ending){
+  if(!AGENTIC_ENABLED) return;
+  const slot = document.getElementById('ending-narrative');
+  if(!slot) return;
+  // Show loader
+  const loaderHtml = `
+    <div class="debrief-loader">
+      <div class="debrief-loader-tag">// PROF. FAGAN IS REVIEWING YOUR DECISION LOG</div>
+      <div class="debrief-loader-dots"><span></span><span></span><span></span></div>
+    </div>
+  `;
+  slot.innerHTML = loaderHtml;
+  try{
+    const data = await callAgentic('debrief', {
+      role: STATE.role && ROLES[STATE.role] ? ROLES[STATE.role].name : STATE.role,
+      ending: { title: ending.title, quadrant: ending.quadrant },
+      stats: STATE.stats,
+      decisionLog: STATE.log,
+      alignmentTracker: STATE.tweetAlignment,
+      tagCounts: STATE.tagCounts
+    });
+    if(data && data.text){
+      // Render the AI text as paragraphs, fade-in
+      const paragraphs = data.text.trim().split(/\n\s*\n/).map(p => `<p>${escapeHtml(p)}</p>`).join('');
+      slot.innerHTML = `<div class="debrief-ai-tag">// PERSONALIZED DEBRIEF · GENERATED FOR YOUR PLAYTHROUGH</div>${paragraphs}`;
+      slot.classList.add('debrief-ai-active');
+    } else {
+      slot.innerHTML = ending.narrative;
+    }
+  }catch(err){
+    // Fall back to static narrative silently
+    slot.innerHTML = ending.narrative;
+  }
+}
+
+function escapeHtml(s){
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+/* ============================================================
+   OFFICE HOURS — Socratic chat with Prof. Fagan after the debrief
+   ============================================================ */
+function mountOfficeHoursPanel(ending){
+  // Reset history each playthrough
+  STATE.officeHoursHistory = [];
+  STATE._currentEnding = ending;
+  const debriefBlock = document.querySelector('#screen-ending .debrief');
+  if(!debriefBlock) return;
+  // Idempotent: don't double-mount
+  if(document.getElementById('office-hours-panel')) return;
+  const panel = document.createElement('div');
+  panel.id = 'office-hours-panel';
+  panel.className = 'office-hours-panel';
+  panel.innerHTML = `
+    <div class="oh-header">
+      <div class="oh-avatar"><img src="fagan_avatar.jpg" alt="Mark Fagan" onerror="this.style.display='none'"/></div>
+      <div class="oh-title">
+        <div class="oh-name">Prof. Mark Fagan · Office Hours</div>
+        <div class="oh-sub">Ask anything about your run — pushback welcome.</div>
+      </div>
+    </div>
+    <div class="oh-messages" id="oh-messages">
+      <div class="oh-msg fagan">
+        <div class="oh-msg-avatar"><img src="fagan_avatar.jpg" alt="" onerror="this.style.display='none'"/></div>
+        <div class="oh-msg-bubble">Welcome. I've read your debrief. What's the one thing that's still bothering you about your run? Or where do you disagree with my read of it?</div>
+      </div>
+    </div>
+    <form class="oh-input-form" id="oh-input-form" onsubmit="submitOfficeHoursMessage(event); return false;">
+      <textarea id="oh-input" class="oh-input" placeholder="Type your question or pushback…" rows="2" maxlength="800"></textarea>
+      <button type="submit" class="oh-send btn">Send</button>
+    </form>
+    <div class="oh-status" id="oh-status"></div>
+  `;
+  debriefBlock.parentNode.insertBefore(panel, debriefBlock.nextSibling);
+}
+
+async function submitOfficeHoursMessage(ev){
+  if(ev) ev.preventDefault();
+  const input = document.getElementById('oh-input');
+  const messagesEl = document.getElementById('oh-messages');
+  const statusEl = document.getElementById('oh-status');
+  if(!input || !messagesEl) return;
+  const userMessage = input.value.trim();
+  if(!userMessage) return;
+  if(!AGENTIC_ENABLED){
+    statusEl.textContent = '// Office Hours unavailable — see your written debrief above.';
+    return;
+  }
+  // Cap conversation to prevent runaway token cost
+  if((STATE.officeHoursHistory || []).length >= 40){
+    statusEl.textContent = '// Conversation cap reached. Refresh to start fresh.';
+    return;
+  }
+
+  // Append user message to UI + history
+  STATE.officeHoursHistory.push({ role: 'user', content: userMessage });
+  messagesEl.insertAdjacentHTML('beforeend', `
+    <div class="oh-msg student">
+      <div class="oh-msg-bubble">${escapeHtml(userMessage)}</div>
+    </div>
+  `);
+  input.value = '';
+  input.disabled = true;
+  statusEl.innerHTML = `<span class="oh-typing"><span></span><span></span><span></span></span> Prof. Fagan is thinking…`;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  try{
+    const ending = STATE._currentEnding || { title: 'Unknown', quadrant: '' };
+    const data = await callAgentic('office-hours', {
+      role: STATE.role && ROLES[STATE.role] ? ROLES[STATE.role].name : STATE.role,
+      ending: { title: ending.title, quadrant: ending.quadrant },
+      decisionLog: STATE.log,
+      alignmentTracker: STATE.tweetAlignment,
+      tagCounts: STATE.tagCounts,
+      conversationHistory: STATE.officeHoursHistory.slice(0, -1),
+      userMessage
+    });
+    const reply = (data && data.text) ? data.text : 'I need a moment — try asking that again.';
+    STATE.officeHoursHistory.push({ role: 'assistant', content: reply });
+    messagesEl.insertAdjacentHTML('beforeend', `
+      <div class="oh-msg fagan">
+        <div class="oh-msg-avatar"><img src="fagan_avatar.jpg" alt="" onerror="this.style.display='none'"/></div>
+        <div class="oh-msg-bubble">${escapeHtml(reply)}</div>
+      </div>
+    `);
+    statusEl.textContent = '';
+  }catch(err){
+    statusEl.textContent = '// Office Hours unavailable — see your written debrief above. Network: offline?';
+  }finally{
+    input.disabled = false;
+    input.focus();
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
 }
 
 function renderAlignmentTracker(){
