@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Taiwan Shock — A Crisis Simulation · MLD-605</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12;
+    --bg-2:#0f1319;
+    --panel:#131822;
+    --panel-2:#1a2030;
+    --line:#222a39;
+    --ink:#e8ecf3;
+    --ink-2:#9aa5b8;
+    --ink-3:#5b6478;
+    --accent:#f0f0f0;
+    --critical:#ef3f3f;
+    --high:#f59e0b;
+    --medium:#fbbf24;
+    --good:#10b981;
+    --info:#3b82f6;
+    --gold:#d4a949;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+  body{background:radial-gradient(ellipse at top, #131826 0%, var(--bg) 60%);}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .uppercase{text-transform:uppercase;letter-spacing:.08em}
+
+  .app{max-width:1200px;margin:0 auto;padding:24px;min-height:100vh;display:flex;flex-direction:column}
+
+  /* ======== TOP BAR ======== */
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:10px;height:10px;background:var(--critical);box-shadow:0 0 10px var(--critical);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .brand-text{font-size:11px;letter-spacing:.18em;color:var(--ink-2)}
+  .brand-text b{color:var(--ink);font-weight:600}
+  .topbar-right{font-size:11px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase}
+
+  /* ======== SCREENS ======== */
+  .screen{display:none;animation:fadeIn .5s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ======== CRISIS STATUS BAR ======== */
+  .crisis-bar{display:flex;justify-content:space-between;align-items:center;background:#000;border:1px solid var(--critical);padding:12px 18px;margin-bottom:26px;flex-wrap:wrap;gap:14px}
+  .crisis-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .breaking-tag{background:var(--critical);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:4px 12px;letter-spacing:.18em;animation:breakingPulse 1.6s infinite}
+  @keyframes breakingPulse{0%,100%{opacity:1;box-shadow:0 0 12px rgba(239,63,63,0.6)}50%{opacity:.7;box-shadow:0 0 4px rgba(239,63,63,0.2)}}
+  .crisis-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);letter-spacing:.14em}
+  .time-sync{display:flex;gap:22px}
+  .time-cell{display:flex;flex-direction:column;align-items:flex-start;font-family:'JetBrains Mono',monospace;line-height:1.1}
+  .time-cell .city{font-size:9px;color:var(--ink-3);letter-spacing:.16em;text-transform:uppercase;margin-bottom:3px}
+  .time-cell .hr{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:.05em}
+  .time-cell.primary .hr{color:var(--gold)}
+
+  /* ======== TITLE SCREEN ======== */
+  .title-hero{padding:0 0 30px}
+  .hero-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:36px;align-items:center;padding:14px 0 36px}
+  .hero-text .eyebrow{margin-bottom:16px}
+  .hero-text .title{font-size:56px;margin-bottom:18px}
+  .hero-text .subtitle{font-size:17px;margin-bottom:28px}
+  .hero-text .meta-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:28px}
+
+  /* Hero graphic / world map */
+  .hero-graphic{position:relative;background:linear-gradient(180deg, #0a0e16 0%, #0f1420 100%);border:1px solid var(--line);overflow:hidden;padding:18px;min-height:380px}
+
+  /* Full-bleed background treatment on desktop — image becomes the page background, text overlays */
+  @media (min-width: 1100px){
+    .hero-grid{
+      grid-template-columns:1fr;
+      grid-template-rows:1fr;
+      gap:0;
+      position:relative;
+      min-height:540px;
+    }
+    .hero-text{
+      grid-column:1;
+      grid-row:1;
+      z-index:2;
+      max-width:560px;
+      padding:42px 0;
+      align-self:center;
+    }
+    .hero-graphic{
+      grid-column:1;
+      grid-row:1;
+      z-index:1;
+      border:0;
+      border-radius:0;
+      padding:0;
+      margin-left:calc(-1 * max(24px, (100vw - 1152px) / 2 + 24px));
+      margin-right:calc(-1 * max(24px, (100vw - 1152px) / 2 + 24px));
+      min-height:540px;
+    }
+    /* Strong left-fade gradient for text legibility on top of the photo */
+    .hero-graphic::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(90deg, rgba(10,14,22,0.96) 0%, rgba(10,14,22,0.88) 22%, rgba(10,14,22,0.55) 48%, rgba(10,14,22,0.15) 72%, rgba(10,14,22,0) 100%);
+      pointer-events:none;
+      z-index:2;
+    }
+    /* Top + bottom gradients to anchor overlays on photo */
+    .hero-graphic::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(10,14,22,0.4) 0%, rgba(10,14,22,0) 18%, rgba(10,14,22,0) 75%, rgba(10,14,22,0.55) 100%);
+      pointer-events:none;
+      z-index:2;
+    }
+    /* Boost overlays so they stay visible on top of gradient */
+    .hero-graphic-callout, .hero-graphic-meta, .hero-graphic-status, .drop-hint{z-index:3}
+    /* Position labels inside the safe area (compensating for the photo's bleed past viewport).
+       Higher specificity (.hero-graphic > selector) so we beat the base rule. */
+    .hero-graphic > .hero-graphic-meta{left:auto;right:calc(max(24px, (100vw - 1152px) / 2 + 24px) + 24px);bottom:42px}
+    .hero-graphic > .hero-graphic-status{left:auto;right:calc(max(24px, (100vw - 1152px) / 2 + 24px) + 24px);bottom:18px}
+    /* Push the GEOPOLITICAL SHOCK callout in too so it doesn't kiss the viewport edge */
+    .hero-graphic > .hero-graphic-callout{top:24px;right:calc(max(24px, (100vw - 1152px) / 2 + 24px) + 24px)}
+  }
+  .hero-graphic svg.hero-svg{display:block;width:100%;height:auto}
+  .hero-graphic .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .hero-graphic .hero-photo + .hero-svg{display:none}
+  .hero-graphic .hero-photo-tint{position:absolute;inset:0;background:linear-gradient(180deg, rgba(10,14,22,0.15) 0%, rgba(10,14,22,0.55) 100%);z-index:1;pointer-events:none}
+  .hero-graphic .hero-photo:not([src]) ~ .hero-photo-tint,
+  .hero-graphic .hero-photo[data-failed] ~ .hero-photo-tint{display:none}
+  .hero-graphic-callout{position:absolute;top:16px;right:16px;background:rgba(0,0,0,0.78);border:1px solid var(--high);padding:9px 14px;display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono',monospace;z-index:2;backdrop-filter:blur(2px)}
+  .hero-graphic-callout .warning-icon{color:var(--high);font-size:18px;line-height:1}
+  .hero-graphic-callout .callout-title{font-size:10px;color:var(--high);letter-spacing:.16em;font-weight:700;margin-bottom:2px}
+  .hero-graphic-callout .callout-sub{font-size:11px;color:var(--ink);font-weight:500;letter-spacing:.06em}
+  .hero-graphic-meta{position:absolute;bottom:14px;left:18px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-3);letter-spacing:.16em;text-transform:uppercase;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+  .hero-graphic-status{position:absolute;bottom:14px;right:18px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--critical);letter-spacing:.16em;display:flex;align-items:center;gap:6px;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+  .hero-graphic-status::before{content:"";width:6px;height:6px;background:var(--critical);border-radius:50%;animation:pulse 1.4s infinite}
+
+  /* Stat cards row */
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .stat-card-hero{background:var(--panel);border:1px solid var(--line);padding:16px 18px;position:relative;overflow:hidden}
+  .stat-card-hero .stat-name{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-3);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+  .stat-card-hero .stat-val{font-size:24px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;line-height:1;margin-bottom:6px}
+  .stat-card-hero .stat-val.critical{color:var(--critical)}
+  .stat-card-hero .stat-val.high{color:var(--high)}
+  .stat-card-hero .stat-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-2);letter-spacing:.14em}
+  .stat-card-hero .sparkline{margin-top:12px;width:100%;height:28px;display:block;opacity:0.75}
+
+  .exchange-alert{background:rgba(245,158,11,0.06);border:1px solid var(--high);padding:14px 20px;display:flex;align-items:center;gap:14px;margin-bottom:30px;font-family:'JetBrains Mono',monospace}
+  .exchange-alert .alert-icon{color:var(--high);font-size:18px}
+  .exchange-alert .alert-title{color:var(--high);font-size:12px;letter-spacing:.16em;font-weight:700;margin-bottom:3px}
+  .exchange-alert .alert-sub{color:var(--ink-2);font-size:11px;letter-spacing:.06em}
+
+  @media (max-width: 900px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-stats{grid-template-columns:repeat(2,1fr)}
+    .crisis-bar{flex-direction:column;align-items:flex-start}
+    .time-sync{gap:14px;flex-wrap:wrap}
+  }
+
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--critical);margin-bottom:18px;font-weight:600}
+  .title{font-size:68px;font-weight:800;line-height:1.02;letter-spacing:-.02em;margin-bottom:20px}
+  .title em{font-style:normal;color:var(--gold)}
+  .subtitle{font-size:20px;color:var(--ink-2);max-width:680px;line-height:1.5;margin-bottom:42px}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:48px;max-width:760px}
+  .meta-item .label{font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-bottom:6px}
+  .meta-item .value{font-size:14px;color:var(--ink)}
+
+  /* ======== BUTTONS ======== */
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;background:var(--ink);color:var(--bg);border:0;font-family:inherit;font-weight:600;font-size:14px;letter-spacing:.04em;cursor:pointer;transition:all .2s}
+  .btn:hover{background:var(--gold);color:var(--bg)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--ink);background:var(--panel)}
+  .btn-arrow::after{content:"→";font-size:18px;transition:transform .2s}
+  .btn-arrow:hover::after{transform:translateX(3px)}
+
+  /* ======== BRIEFING SCREEN ======== */
+  .briefing{padding:30px 0}
+  .section-tag{font-size:10px;letter-spacing:.18em;color:var(--critical);margin-bottom:14px;text-transform:uppercase;font-weight:600}
+  .h2{font-size:42px;font-weight:700;line-height:1.1;letter-spacing:-.015em;margin-bottom:18px}
+  .lead{font-size:18px;color:var(--ink-2);max-width:760px;line-height:1.55;margin-bottom:40px}
+
+  .stakes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:32px 0 40px}
+  .stake-card{background:var(--panel);border:1px solid var(--line);padding:24px;position:relative}
+  .stake-card .badge{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.14em;padding:3px 8px;background:var(--critical);color:#fff;font-weight:600}
+  .stake-card .badge.high{background:var(--high)}
+  .stake-card .stat{font-size:42px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:8px;letter-spacing:-.02em}
+  .stake-card .label{font-size:14px;color:var(--ink);margin-bottom:6px}
+  .stake-card .sub{font-size:12px;color:var(--ink-3)}
+
+  .ticker{background:#000;border-top:1px solid var(--critical);border-bottom:1px solid var(--critical);padding:14px 0;overflow:hidden;margin:30px 0;position:relative}
+  .ticker-track{display:flex;gap:80px;animation:tickerScroll 60s linear infinite;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--critical);letter-spacing:.12em}
+  @keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  /* ======== ROLE SELECT ======== */
+  .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:30px}
+  .role-card{background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:all .25s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .role-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .role-card:hover .role-photo img{filter:grayscale(0) contrast(1.05)}
+
+  /* Photo banner */
+  .role-photo{position:relative;height:260px;overflow:hidden;background:linear-gradient(135deg, #1a2030 0%, #0a0d12 70%, #0f1420 100%);border-bottom:1px solid var(--line);transition:outline .15s ease}
+  .role-photo.drop-active, .hero-graphic.drop-active{outline:2px dashed var(--gold);outline-offset:-2px}
+  .role-photo.drop-active::after, .hero-graphic.drop-active::after{content:"↓ DROP IMAGE TO SET PHOTO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(212,169,73,0.16);color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.2em;font-weight:700;z-index:10;pointer-events:none}
+  .drop-hint{position:absolute;bottom:14px;right:18px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;z-index:4;opacity:0.55;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,0.7)}
+  .drop-hint::before{content:"⬇ "}
+  .role-photo.has-image .drop-hint, .hero-graphic.has-image .drop-hint{display:none}
+  .role-photo .role-photo-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-size:120px;font-weight:800;color:rgba(255,255,255,0.04);letter-spacing:.05em;line-height:1;user-select:none}
+  .role-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(0.4) contrast(1.05);transition:filter .35s ease;z-index:1}
+  .role-photo .role-photo-grad{position:absolute;inset:0;background:linear-gradient(180deg, rgba(10,13,18,0.25) 0%, rgba(10,13,18,0) 35%, rgba(10,13,18,0.25) 65%, rgba(10,13,18,0.92) 100%);z-index:2;pointer-events:none}
+  .role-photo .role-tag{position:absolute;top:18px;left:22px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--ink-2);text-transform:uppercase;z-index:3;background:rgba(0,0,0,0.55);padding:5px 10px;backdrop-filter:blur(2px)}
+  .role-photo .role-chatham{position:absolute;top:18px;right:22px;font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;z-index:3;background:rgba(0,0,0,0.55);padding:5px 9px;backdrop-filter:blur(2px);border:1px solid rgba(245,158,11,0.35)}
+  .role-photo .role-ceo{position:absolute;bottom:16px;left:22px;z-index:3}
+  .role-photo .role-ceo .role-ceo-name{font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.1;margin-bottom:3px;text-shadow:0 2px 8px rgba(0,0,0,0.7)}
+  .role-photo .role-ceo .role-ceo-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,0.7)}
+
+  /* Body */
+  .role-body{padding:28px 32px 32px;display:flex;flex-direction:column;flex:1}
+  .role-card .role-name{font-size:32px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+  .role-card .role-tagline{font-size:14px;color:var(--ink-2);margin-bottom:24px;line-height:1.55}
+  .role-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:20px;border-top:1px solid var(--line);margin-top:auto}
+  .role-stat{font-size:12px;color:var(--ink-3)}
+  .role-stat b{display:block;color:var(--ink);font-size:18px;font-weight:600;margin-top:2px}
+  .role-card .role-cta{margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .25s;text-transform:uppercase}
+  .role-card:hover .role-cta{opacity:1}
+  .role-card .role-cta::after{content:"→"}
+
+  /* ======== SCENE LAYOUT ======== */
+  .scene-grid{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:start}
+  .scene-main{}
+  .scene-side{position:sticky;top:24px}
+
+  .timeline-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:11px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase}
+  .timeline-bar .dot{width:6px;height:6px;background:var(--ink-3);border-radius:50%}
+  .timeline-bar .dot.active{background:var(--critical);box-shadow:0 0 6px var(--critical)}
+  .timeline-bar .dot.done{background:var(--ink-2)}
+  .timeline-bar .step-label{margin-right:auto}
+
+  .news-flash{background:#000;border:1px solid var(--critical);padding:18px 22px;margin-bottom:24px;position:relative}
+  .news-flash .news-tag{font-size:9px;letter-spacing:.18em;color:var(--critical);font-weight:700;margin-bottom:6px}
+  .news-flash .news-headline{font-size:22px;font-weight:600;line-height:1.3;color:var(--ink)}
+  .news-flash .news-time{position:absolute;top:14px;right:18px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3)}
+
+  .scene-body{background:var(--panel);border:1px solid var(--line);padding:32px;margin-bottom:24px}
+  .scene-body p{font-size:16px;line-height:1.65;color:var(--ink-2);margin-bottom:16px}
+  .scene-body p:last-child{margin-bottom:0}
+  .scene-body p strong{color:var(--ink);font-weight:600}
+  .scene-body p em{font-style:normal;color:var(--gold)}
+
+  .decision-prompt{font-size:13px;color:var(--ink);text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .decision-prompt::before{content:"";width:18px;height:1px;background:var(--gold)}
+
+  .choices{display:flex;flex-direction:column;gap:12px}
+  .choice{background:var(--panel-2);border:1px solid var(--line);padding:20px 24px;cursor:pointer;transition:all .2s;text-align:left;font-family:inherit;color:var(--ink);position:relative}
+  .choice:hover{border-color:var(--gold);background:#1f2638}
+  .choice .choice-label{font-size:16px;font-weight:600;margin-bottom:6px;line-height:1.4}
+  .choice .choice-sub{font-size:13px;color:var(--ink-3);line-height:1.5}
+  .choice .choice-tag{display:inline-block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:2px 8px;background:var(--line);color:var(--ink-2);margin-top:10px;font-weight:600}
+  .choice .choice-tag.aggressive{background:#3a1c1c;color:#ff8b8b}
+  .choice .choice-tag.cautious{background:#1c2a3a;color:#8bb8ff}
+  .choice .choice-tag.adaptive{background:#1a2c22;color:#7be0a4}
+  .choice .choice-tag.political{background:#2c1a30;color:#d99eff}
+
+  /* ======== HUD ======== */
+  .hud{background:var(--panel);border:1px solid var(--line);padding:22px}
+  .hud-title{font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+  .hud-title .player-tag{color:var(--gold);font-weight:600}
+  .hud-stat{margin-bottom:14px}
+  .hud-stat:last-child{margin-bottom:0}
+  .hud-stat .row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+  .hud-stat .row .name{color:var(--ink-2)}
+  .hud-stat .row .val{color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:600}
+  .bar{height:5px;background:#22293a;overflow:hidden}
+  .bar-fill{height:100%;background:var(--good);transition:width .6s ease, background .6s ease}
+  .bar-fill.low{background:var(--critical)}
+  .bar-fill.med{background:var(--high)}
+  .delta{display:inline-block;font-size:10px;font-family:'JetBrains Mono',monospace;margin-left:6px;animation:floatUp 1.4s ease forwards;opacity:0}
+  .delta.up{color:var(--good)}
+  .delta.down{color:var(--critical)}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(4px)}30%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+
+  .hud-aside{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3);line-height:1.6}
+  .hud-aside b{color:var(--gold);display:block;margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase;font-size:10px;font-weight:600}
+
+  /* ======== DECISION CLOCK PANEL (large urgency timer) ======== */
+  .timer-panel{background:var(--panel);border:1px solid var(--line);padding:22px 24px;margin-top:18px;text-align:left;transition:border-color .25s ease, background .25s ease, transform .15s ease;position:relative}
+  .timer-panel-head{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
+  .timer-panel-head .label{color:var(--ink-3)}
+  .timer-panel-head .status{color:var(--ink-2);font-weight:600;letter-spacing:.16em}
+  .timer-panel-digits{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1;margin-bottom:18px;text-align:center;transition:color .25s ease}
+  .timer-panel-bar{height:4px;background:rgba(255,255,255,0.06);overflow:hidden;border-radius:1px}
+  .timer-panel-bar-fill{height:100%;width:100%;transition:width 1s linear, background-color .25s ease;transform-origin:left}
+
+  /* state: green */
+  .timer-panel.green .timer-panel-digits{color:#10b981}
+  .timer-panel.green .timer-panel-bar-fill{background:#10b981}
+  .timer-panel.green .timer-panel-head .status{color:#10b981}
+
+  /* state: amber */
+  .timer-panel.amber{border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.03)}
+  .timer-panel.amber .timer-panel-digits{color:#f59e0b}
+  .timer-panel.amber .timer-panel-bar-fill{background:#f59e0b}
+  .timer-panel.amber .timer-panel-head .status{color:#f59e0b}
+
+  /* state: red */
+  .timer-panel.red{border-color:rgba(239,63,63,0.7);background:rgba(239,63,63,0.05)}
+  .timer-panel.red .timer-panel-digits{color:#ef3f3f;animation:timerDigitPulse 1s infinite}
+  .timer-panel.red .timer-panel-bar-fill{background:#ef3f3f}
+  .timer-panel.red .timer-panel-head .status{color:#ef3f3f}
+  @keyframes timerDigitPulse{0%,100%{opacity:1}50%{opacity:0.65}}
+
+  /* state: red + pulsing (<5s) */
+  .timer-panel.red.pulsing{animation:timerPanelPulse 0.6s infinite;background:rgba(239,63,63,0.10)}
+  @keyframes timerPanelPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 rgba(239,63,63,0)}50%{transform:scale(1.04);box-shadow:0 0 30px rgba(239,63,63,0.55)}}
+
+  /* state: expired */
+  .timer-panel.expired{border-color:#2a2a2a;background:#0a0a0a;animation:none;transform:none}
+  .timer-panel.expired .timer-panel-digits{color:#71767b;animation:none}
+  .timer-panel.expired .timer-panel-bar-fill{background:#3a3a3a;width:0% !important}
+  .timer-panel.expired .timer-panel-head .status{color:#71767b}
+
+  /* one-shot 15s state-change flash */
+  .timer-panel.flash{animation:timerFlash 400ms ease-out 1}
+  @keyframes timerFlash{0%{box-shadow:0 0 0 rgba(239,63,63,0);background:rgba(239,63,63,0.05)}40%{box-shadow:0 0 50px rgba(239,63,63,0.85);background:rgba(239,63,63,0.18)}100%{box-shadow:0 0 0 rgba(239,63,63,0);background:rgba(239,63,63,0.05)}}
+
+  /* viewport-wide crimson border glow when <5s */
+  body.urgency-active::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;box-shadow:inset 0 0 100px 12px rgba(239,63,63,0.55);animation:urgencyViewport 0.6s infinite}
+  @keyframes urgencyViewport{0%,100%{box-shadow:inset 0 0 80px 8px rgba(239,63,63,0.4)}50%{box-shadow:inset 0 0 130px 18px rgba(239,63,63,0.75)}}
+
+  /* Instructor mode toggle in topbar */
+  .instructor-toggle{background:transparent;border:1px solid var(--line);color:var(--ink-3);cursor:pointer;padding:5px 11px;font-size:14px;line-height:1;transition:all .15s ease;margin-left:14px;font-family:inherit}
+  .instructor-toggle:hover{border-color:var(--ink-2);color:var(--ink)}
+  .instructor-toggle.active{background:var(--gold);color:#0a0d12;border-color:var(--gold);font-weight:600}
+  .instructor-toggle .label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;margin-left:6px;text-transform:uppercase}
+
+  /* ======== NEWS SHOCK ======== */
+  #shock-stack{display:flex;flex-direction:column;gap:0}
+  .shock-flash{background:linear-gradient(180deg,#180808 0%,#0d0606 100%);border:1px solid var(--critical);border-left-width:3px;padding:14px 18px 14px 108px;margin-bottom:14px;position:relative;animation:shockSlideIn .3s ease-out}
+  /* Brand-colored rounded-rectangle source badge — instantly recognizable */
+  .shock-source-badge{position:absolute;top:14px;left:14px;width:84px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+  .shock-source-badge img{max-height:22px;max-width:70px;width:auto;height:auto;display:block}
+  /* Bloomberg — black with orange accent line */
+  .shock-source-badge.bloomberg{background:#000;border-bottom:1px solid #FA8C16}
+  .shock-source-badge.bloomberg img{filter:brightness(0) invert(1)}
+  /* Financial Times — signature salmon/pink with black border */
+  .shock-source-badge.ft{background:#FFF1E5;border:1px solid #000}
+  /* Reuters — Reuters orange with white-filtered wordmark */
+  .shock-source-badge.reuters{background:#FA6400}
+  .shock-source-badge.reuters img{filter:brightness(0) invert(1)}
+  /* WSJ — clean white with black border (newsprint) */
+  .shock-source-badge.wsj{background:#FFFFFF;border:1px solid #000}
+
+  /* Logo image fallback — show source name as text if the image fails to load */
+  .shock-source-badge.bloomberg.logo-failed::before{content:'BLOOMBERG';color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;font-size:11px;letter-spacing:0.04em}
+  .shock-source-badge.ft.logo-failed::before{content:'FINANCIAL TIMES';color:#000;font-family:Georgia,serif;font-weight:700;font-size:9px;letter-spacing:0.06em}
+  .shock-source-badge.reuters.logo-failed::before{content:'REUTERS';color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:12px;letter-spacing:0.08em}
+  .shock-source-badge.wsj.logo-failed::before{content:'WSJ';color:#000;font-family:Georgia,serif;font-weight:900;font-size:14px;letter-spacing:0.02em}
+  @keyframes shockSlideIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+  .shock-flash .shock-tag{position:absolute;top:11px;right:14px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--critical);font-weight:700}
+  .shock-flash .shock-marker{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--critical);font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  .shock-flash .shock-marker::before{content:"⚠";font-size:13px}
+  .shock-flash .shock-stamp{margin-left:6px;color:var(--high);font-weight:600;letter-spacing:.14em;background:rgba(245,158,11,0.1);padding:1px 7px}
+  .shock-flash .shock-headline{font-size:16px;font-weight:600;color:var(--ink);line-height:1.32;margin-bottom:5px}
+  .shock-flash .shock-body{font-size:13px;color:var(--ink-2);line-height:1.5}
+
+  /* Timer-panel amber flash when a shock fires */
+  .timer-panel.shock-trigger{animation:shockTriggerFlash 250ms ease-out}
+  @keyframes shockTriggerFlash{0%{background:var(--panel)}50%{background:rgba(245,158,11,0.22);box-shadow:0 0 30px rgba(245,158,11,0.5)}100%{background:var(--panel)}}
+
+  /* Crimson scan-line sweep */
+  .shock-scanline{position:fixed;left:0;right:0;top:-2px;height:1.5px;background:linear-gradient(90deg, transparent 0%, rgba(239,63,63,0.85) 30%, rgba(239,63,63,0.85) 70%, transparent 100%);box-shadow:0 0 14px rgba(239,63,63,0.85), 0 0 4px rgba(239,63,63,1);z-index:9998;pointer-events:none;animation:scanlineSweep 600ms linear forwards}
+  @keyframes scanlineSweep{0%{transform:translateY(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateY(100vh);opacity:0}}
+
+  /* ====== FLOATING TOAST (mid-timer shock pop-up) ====== */
+  .shock-toast{position:fixed;top:90px;z-index:90;margin-bottom:0;cursor:default;border-left-width:3px;box-shadow:0 4px 20px rgba(0,0,0,0.6)}
+  .shock-toast.entering{animation:toastEnter 700ms cubic-bezier(0.16,1,0.3,1) forwards, toastGlow 800ms ease-out forwards}
+  @keyframes toastEnter{
+    0%{transform:translateY(-60px) scale(0.92);opacity:0}
+    70%{transform:translateY(0) scale(1.03);opacity:1}
+    100%{transform:translateY(0) scale(1.0);opacity:1}
+  }
+  @keyframes toastGlow{
+    0%{box-shadow:0 0 60px rgba(239,63,63,0.6), 0 4px 20px rgba(0,0,0,0.6)}
+    100%{box-shadow:0 0 0 rgba(239,63,63,0), 0 4px 20px rgba(0,0,0,0.6)}
+  }
+  .shock-toast.docking{animation:none;transition:transform 500ms cubic-bezier(0.4,0.0,0.2,1), box-shadow 500ms ease-in-out, opacity 500ms ease;box-shadow:0 0 0 rgba(239,63,63,0), 0 2px 8px rgba(0,0,0,0.4)}
+
+  /* Move shock-tag left to make room for dismiss button on toasts */
+  .shock-toast .shock-tag{right:42px;top:11px}
+
+  /* × dismiss button — only on floating toasts */
+  .shock-toast .shock-dismiss{position:absolute;top:8px;right:10px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:400;color:#71767b;cursor:pointer;background:transparent;border:0;line-height:1;padding:0;font-family:inherit;transition:color .15s ease, background .15s ease;border-radius:50%}
+  .shock-toast .shock-dismiss:hover{color:#fff;background:rgba(255,255,255,0.12)}
+
+  /* Progress bar at bottom — drains over 5500ms */
+  .shock-toast .toast-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(0,0,0,0.35);overflow:hidden}
+  .shock-toast .toast-progress-fill{height:100%;background:var(--high);width:100%;transform-origin:left center;animation:shockProgressDrain 5500ms linear forwards}
+  @keyframes shockProgressDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+  /* ======== CHATHAM HOUSE BANNER (one-time) ======== */
+  .chatham-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:99;animation:fadeIn .25s ease;backdrop-filter:blur(2px)}
+  .chatham-banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0a0d12;border:1px solid var(--high);padding:34px 38px;max-width:560px;width:90%;z-index:100;box-shadow:0 30px 80px rgba(0,0,0,0.8);animation:bannerIn .35s ease}
+  @keyframes bannerIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  .chatham-banner h3{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--high);font-weight:700;margin-bottom:18px;text-transform:uppercase}
+  .chatham-banner p{font-size:14px;line-height:1.62;color:var(--ink-2);margin-bottom:14px}
+  .chatham-banner p strong{color:var(--ink);font-weight:600}
+  .chatham-banner .chatham-actions{display:flex;gap:10px;margin-top:20px}
+
+  /* ======== TWEET FEED — X/Twitter realistic style ======== */
+  .tweet-feed{margin:18px 0 22px;background:#000;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden}
+  .tweet-feed-header{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;padding:11px 16px;border-bottom:1px solid #2a2a2a;background:#0a0a0a}
+  .tweet-feed-header .feed-tag{color:var(--gold);font-weight:600}
+  .tweet-feed-toggle{background:transparent;border:0;color:var(--ink-3);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;padding:4px 8px;text-transform:uppercase}
+  .tweet-feed-toggle:hover{color:#e7e9ea}
+
+  .tweet-card{background:#000;padding:14px 16px;border-bottom:1px solid #2a2a2a;display:grid;grid-template-columns:44px 1fr;gap:12px;animation:tweetIn .35s ease;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .tweet-card:last-child{border-bottom:0}
+  .tweet-card.reaction{background:#080808}
+  .tweet-card:hover{background:#070707}
+  @keyframes tweetIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .tweet-avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;background:#2a2a2a;flex-shrink:0}
+  .tweet-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .tweet-content{display:flex;flex-direction:column;min-width:0}
+  .tweet-header{display:flex;align-items:center;gap:4px;font-size:15px;line-height:1.2;flex-wrap:wrap;margin-bottom:1px}
+  .tweet-name{font-weight:700;color:#e7e9ea;font-size:15px;white-space:nowrap}
+  .tweet-badge{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 1px}
+  .tweet-badge svg{width:18px;height:18px;display:block}
+  .tweet-handle{color:#71767b;font-size:15px;font-weight:400}
+  .tweet-dot{color:#71767b;font-size:15px}
+  .tweet-time{color:#71767b;font-size:15px;font-weight:400}
+  .tweet-menu{margin-left:auto;color:#71767b;font-size:18px;line-height:1;padding:0 4px;align-self:flex-start;cursor:default;font-weight:600}
+
+  .tweet-body{font-size:15px;line-height:1.45;color:#e7e9ea;margin-top:1px;margin-bottom:12px;white-space:pre-wrap;word-wrap:break-word;font-weight:400}
+
+  .tweet-engagement{display:flex;justify-content:space-between;max-width:425px;margin-top:6px;color:#71767b}
+  .tweet-engagement-item{display:flex;align-items:center;gap:6px;cursor:default;font-size:13px;color:#71767b;transition:color .15s ease}
+  .tweet-engagement-item:hover{color:#1d9bf0}
+  .tweet-engagement-item.like:hover{color:#f91880}
+  .tweet-engagement-item.retweet:hover{color:#00ba7c}
+  .tweet-engagement-item.bookmark:hover{color:#1d9bf0}
+  .tweet-engagement-item svg{width:18px;height:18px;display:block;flex-shrink:0}
+  .tweet-engagement-item span{font-size:13px}
+
+  .tweet-disclaimer{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.16em;color:#3a3a3a;margin-top:12px;padding-top:7px;border-top:1px dashed #1a1a1a;text-transform:uppercase}
+
+  .tweet-feed.collapsed .tweet-card{display:none}
+
+  /* ======== ALIGNMENT TRACKER (debrief only) ======== */
+  .alignment-tracker{background:var(--panel-2);border-left:3px solid var(--gold);padding:24px 28px;margin-top:24px}
+  .alignment-tracker h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;margin-bottom:8px;font-weight:700}
+  .alignment-tracker .tracker-sub{font-size:13px;color:var(--ink-3);margin-bottom:18px;font-style:italic}
+  .alignment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .alignment-cell{background:var(--panel);border:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:12px}
+  .alignment-cell svg{width:36px;height:36px;flex-shrink:0}
+  .alignment-cell .alignment-avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#2a2a2a}
+  .alignment-cell .alignment-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .alignment-cell .info{flex:1;min-width:0}
+  .alignment-cell .name{font-size:11px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;letter-spacing:.1em;margin-bottom:4px}
+  .alignment-cell .count{font-size:24px;font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace;line-height:1}
+  .alignment-cell .count .of{color:var(--ink-3);font-size:13px;font-weight:400}
+  .alignment-cell.dominant{border-color:var(--gold);background:rgba(212,169,73,0.08)}
+  .alignment-prompt{font-size:14px;line-height:1.65;color:var(--ink-2);border-top:1px solid var(--line);padding-top:16px}
+  .alignment-prompt b{color:var(--gold);font-weight:600}
+
+  /* ======== CONSEQUENCE OVERLAY ======== */
+  .consequence{background:var(--panel-2);border-left:3px solid var(--gold);padding:20px 24px;margin-bottom:20px;animation:fadeIn .4s}
+  .consequence .conseq-tag{font-size:9px;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:8px;text-transform:uppercase}
+  .consequence p{font-size:15px;line-height:1.6;color:var(--ink-2)}
+  .consequence p strong{color:var(--ink)}
+
+  .framework-cite{display:inline-block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:12px;font-weight:600;border:1px solid var(--gold);padding:4px 10px}
+
+  .scene-actions{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+
+  /* ======== ENDING SCREEN ======== */
+  .ending-art{background:linear-gradient(180deg, #0d1119 0%, #131822 100%);border:1px solid var(--line);overflow:hidden;margin-bottom:0;position:relative;animation:revealArt .8s ease}
+  .ending-art svg{display:block;width:100%;height:auto;max-height:340px}
+  @keyframes revealArt{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+
+  .ending-hero{padding:32px 0 30px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .ending-tag{font-size:11px;letter-spacing:.22em;color:var(--gold);margin-bottom:16px;font-weight:600}
+  .ending-title{font-size:60px;font-weight:800;line-height:1.05;margin-bottom:18px;letter-spacing:-.02em}
+  .ending-quadrant{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-2);padding:6px 12px;border:1px solid var(--line);margin-bottom:16px;letter-spacing:.1em}
+
+  .ending-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:36px;margin-bottom:40px}
+  .ending-narrative p{font-size:16px;line-height:1.7;color:var(--ink-2);margin-bottom:14px}
+  .ending-narrative p:first-of-type::first-letter{font-size:42px;font-weight:700;color:var(--gold);float:left;line-height:.85;margin-right:8px;margin-top:4px}
+
+  .scorecard{background:var(--panel);border:1px solid var(--line);padding:26px}
+  .scorecard h3{font-size:11px;letter-spacing:.18em;color:var(--ink-3);text-transform:uppercase;margin-bottom:18px}
+  .score-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .score-row:last-child{border-bottom:0}
+  .score-row .name{font-size:13px;color:var(--ink-2)}
+  .score-row .val{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:14px}
+  .score-row .val.high{color:var(--good)}
+  .score-row .val.med{color:var(--high)}
+  .score-row .val.low{color:var(--critical)}
+
+  .debrief{background:var(--panel);border:1px solid var(--line);padding:32px;margin-bottom:30px}
+  .debrief h3{font-size:13px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;margin-bottom:18px;font-weight:600}
+  .debrief h4{font-size:18px;font-weight:600;margin-top:24px;margin-bottom:10px;color:var(--ink)}
+  .debrief p{font-size:15px;color:var(--ink-2);line-height:1.65;margin-bottom:12px}
+  .debrief ol{padding-left:22px}
+  .debrief ol li{font-size:14px;color:var(--ink-2);line-height:1.6;margin-bottom:10px}
+  .debrief ol li b{color:var(--ink)}
+
+  .frameworks-used{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .frameworks-used span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);font-weight:600}
+
+  .ending-ctas{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+
+  /* ======== CHOICE LOG ======== */
+  .choice-log{background:var(--panel);border:1px solid var(--line);padding:24px;margin-top:24px}
+  .choice-log h3{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px}
+  .log-entry{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:start}
+  .log-entry:last-child{border-bottom:0}
+  .log-entry .day{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);font-weight:600;letter-spacing:.08em}
+  .log-entry .pick{font-size:13px;color:var(--ink-2);line-height:1.5}
+  .log-entry .pick b{color:var(--ink);display:block}
+
+  /* ======== FOOTER ======== */
+  .footer{margin-top:auto;padding-top:40px;font-size:11px;color:var(--ink-3);letter-spacing:.08em;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-bottom:6px}
+
+  @media (max-width: 900px){
+    .scene-grid{grid-template-columns:1fr}
+    .ending-grid{grid-template-columns:1fr}
+    .role-grid{grid-template-columns:1fr}
+    .stakes-grid{grid-template-columns:1fr}
+    .meta-grid{grid-template-columns:1fr}
+    .title{font-size:42px}
+    .ending-title{font-size:38px}
+  }
+
+  /* ======== MOBILE / NARROW VIEWPORT ======== */
+  @media (max-width: 600px){
+    .shock-flash{padding:14px 18px 14px 84px}
+    .shock-source-badge{width:64px;height:28px;border-radius:4px;top:12px;left:12px}
+    .shock-source-badge img{max-height:18px;max-width:56px}
+    .shock-flash .shock-headline{font-size:14px}
+    .shock-toast{width:min(620px, calc(100vw - 32px));top:70px}
+    .shock-toast .shock-dismiss{width:36px;height:36px;font-size:20px}
+    /* Adjust fallback text size for narrower badge */
+    .shock-source-badge.bloomberg.logo-failed::before{font-size:9px}
+    .shock-source-badge.ft.logo-failed::before{font-size:7.5px}
+    .shock-source-badge.reuters.logo-failed::before{font-size:10px}
+    .shock-source-badge.wsj.logo-failed::before{font-size:12px}
+  }
+  @media (max-width: 400px){
+    .shock-flash{padding:14px 16px 14px 76px}
+    .shock-source-badge{width:56px;height:26px}
+    .shock-source-badge img{max-height:16px;max-width:48px}
+    .shock-flash .shock-headline{font-size:13px}
+    .shock-flash .shock-body{font-size:12px}
+  }
+
+  /* ======== PRINT STYLESHEET (for class debrief reflection) ======== */
+  @media print{
+    /* Reset page colors for ink economy */
+    html, body{background:#fff !important;color:#000 !important}
+    body{background:#fff !important}
+    .app{max-width:none;padding:12px}
+    /* Hide chrome that doesn't belong on paper */
+    .topbar, .crisis-bar, .ticker, .scene-side, .timer-panel, .instructor-toggle,
+    .scene-actions, .shock-scanline, .hero-graphic, .hero-graphic-callout,
+    .hero-graphic-meta, .hero-graphic-status, .drop-hint, .chatham-overlay,
+    .chatham-banner, .role-cta, .ending-ctas, .hero-stats, .exchange-alert,
+    body.urgency-active::after{display:none !important}
+    /* Kill all animations on print */
+    *, *::before, *::after{animation:none !important;transition:none !important;box-shadow:none !important;text-shadow:none !important}
+    /* Shock cards: white with black border, ink-friendly */
+    .shock-flash{background:#fff !important;border:1px solid #000 !important;border-left-width:1px !important;color:#000 !important;padding:10px 14px 10px 100px !important;page-break-inside:avoid;margin-bottom:10px}
+    .shock-flash .shock-headline, .shock-flash .shock-body, .shock-flash .shock-marker, .shock-flash .shock-tag, .shock-flash .shock-stamp{color:#000 !important;background:transparent !important;text-shadow:none !important}
+    /* Brand pills: print as text-only borders */
+    .shock-source-badge{background:#fff !important;border:1px solid #000 !important;box-shadow:none !important;width:80px !important;height:28px !important}
+    .shock-source-badge img{display:none !important}
+    .shock-source-badge::before{color:#000 !important}
+    .shock-source-badge.bloomberg::before{content:'BLOOMBERG';color:#000 !important;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;font-size:10px;letter-spacing:0.04em}
+    .shock-source-badge.ft::before{content:'FINANCIAL TIMES';color:#000 !important;font-family:Georgia,serif;font-weight:700;font-size:8px;letter-spacing:0.06em}
+    .shock-source-badge.reuters::before{content:'REUTERS';color:#000 !important;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:11px;letter-spacing:0.08em}
+    .shock-source-badge.wsj::before{content:'WSJ';color:#000 !important;font-family:Georgia,serif;font-weight:900;font-size:13px;letter-spacing:0.02em}
+    /* Tweet feed: white cards, black text, simplified */
+    .tweet-feed{background:#fff !important;border:1px solid #000 !important;border-radius:0}
+    .tweet-feed-header{background:#fff !important;color:#000 !important;border-bottom:1px solid #000 !important}
+    .tweet-feed-toggle{display:none !important}
+    .tweet-card{background:#fff !important;border-bottom:1px solid #ccc !important;page-break-inside:avoid}
+    .tweet-card .tweet-name, .tweet-card .tweet-handle, .tweet-card .tweet-time, .tweet-card .tweet-body, .tweet-card .tweet-dot, .tweet-card .tweet-menu{color:#000 !important}
+    .tweet-card .tweet-disclaimer{color:#666 !important;border-top-color:#999 !important}
+    .tweet-avatar{border:1px solid #000 !important;background:#fff !important}
+    .tweet-avatar img{display:none !important}
+    .tweet-engagement, .tweet-engagement-item{color:#666 !important}
+    .tweet-engagement-item svg{stroke:#666 !important}
+    .tweet-badge svg path{fill:#000 !important}
+    .tweet-badge svg circle{fill:#666 !important}
+    /* Endings — keep readable, avoid awkward page breaks */
+    .ending-hero, .ending-grid, .scorecard, .debrief, .choice-log, .alignment-tracker{
+      background:#fff !important;color:#000 !important;border:1px solid #000 !important;
+      page-break-inside:avoid;margin-bottom:14px;padding:14px
+    }
+    .ending-title{color:#000 !important;font-size:32px}
+    .ending-tag, .ending-quadrant{color:#000 !important;background:transparent !important;border-color:#000 !important}
+    .ending-narrative p, .debrief p, .alignment-prompt, .scorecard h3, .debrief h3, .debrief h4{color:#000 !important}
+    .ending-narrative p:first-of-type::first-letter{color:#000 !important}
+    .frameworks-used span{background:#fff !important;color:#000 !important;border:1px solid #000 !important}
+    .score-row .val.high, .score-row .val.med, .score-row .val.low{color:#000 !important}
+    .alignment-cell, .alignment-grid{background:#fff !important;border-color:#000 !important;color:#000 !important}
+    .alignment-cell .name, .alignment-cell .count, .alignment-cell .of{color:#000 !important}
+    .alignment-cell .alignment-avatar{display:none !important}
+    .alignment-prompt b{color:#000 !important}
+    .log-entry .day{color:#000 !important}
+    .log-entry .pick, .log-entry .pick b{color:#000 !important}
+    /* Hide the ending art on print to save ink */
+    .ending-art{display:none !important}
+    /* Avoid splitting questions/sections across pages */
+    #ending-questions, #ending-frameworks, #ending-log, .alignment-tracker, .ending-narrative, .scorecard{page-break-inside:avoid}
+    /* Small page margin for typical letter/A4 */
+    @page{margin:0.6in}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text"><b>OMNI PUBLIC</b> &nbsp;·&nbsp; HARVARD KENNEDY SCHOOL &nbsp;·&nbsp; MLD-605 SUPPLY CHAIN MANAGEMENT</div>
+    </div>
+    <div class="topbar-right" style="display:flex;align-items:center;gap:0">
+      <span id="topbar-status">// CRISIS SIMULATION · v1.0</span>
+      <button class="instructor-toggle" id="instructor-toggle" onclick="toggleInstructorMode()" title="Instructor mode toggle. ON = countdown timer disabled (self-paced for discussion). OFF = 90-second timer enforces decision pressure.">🎓<span class="label">Instructor</span></button>
+    </div>
+  </div>
+  <script>
+    // Set initial state of instructor toggle on load
+    (function(){
+      const saved = (function(){ try{ return localStorage.getItem('taiwan_shock_instructor') === '1'; }catch(e){ return false; } })();
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('instructor-toggle');
+        if(btn && saved) btn.classList.add('active');
+      });
+    })();
+  </script>
+
+  <!-- =================== TITLE SCREEN =================== -->
+  <section class="screen active" id="screen-title">
+
+    <!-- Crisis status bar -->
+    <div class="crisis-bar">
+      <div class="crisis-left">
+        <span class="breaking-tag">BREAKING</span>
+        <span class="crisis-meta">12 APR 2026 · 03:47 ET · GLOBAL MARKETS</span>
+      </div>
+      <div class="time-sync">
+        <div class="time-cell primary"><span class="city">NEW YORK</span><span class="hr">03:47</span></div>
+        <div class="time-cell"><span class="city">LONDON</span><span class="hr">08:47</span></div>
+        <div class="time-cell"><span class="city">TAIPEI</span><span class="hr">15:47</span></div>
+        <div class="time-cell"><span class="city">TOKYO</span><span class="hr">16:47</span></div>
+      </div>
+    </div>
+
+    <div class="title-hero">
+
+      <!-- Hero: text + map -->
+      <div class="hero-grid">
+
+        <div class="hero-text">
+          <div class="eyebrow">// SCENARIO SIMULATION · CONFIDENTIAL · APRIL 2026</div>
+          <h1 class="title">The Taiwan <em>Shock</em></h1>
+          <p class="subtitle">A 90-day crisis simulation. You are running a frontier AI lab when 92% of the world's advanced chip supply goes dark. Every choice changes the ending.</p>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <div class="label">Designed for</div>
+              <div class="value">MLD-605 · Supply Chain Management</div>
+            </div>
+            <div class="meta-item">
+              <div class="label">Instructor</div>
+              <div class="value">Prof. Mark Fagan · Harvard Kennedy School</div>
+            </div>
+            <div class="meta-item">
+              <div class="label">Playtime</div>
+              <div class="value">~12 minutes · Single playthrough</div>
+            </div>
+          </div>
+
+          <button class="btn btn-arrow" onclick="go('briefing')">Open the briefing</button>
+          &nbsp;
+          <button class="btn btn-ghost" onclick="go('ending');loadDemoEnding()">Skip to debrief preview</button>
+        </div>
+
+        <div class="hero-graphic">
+          <!-- Hero photo: drop a file at ./taiwan_strait_hero.[jpg|jpeg|png|webp] next to this HTML and it appears here. Falls back to SVG map below. -->
+          <img class="hero-photo" data-basename="taiwan_strait_hero" alt="Taiwan Strait satellite view"/>
+          <div class="hero-photo-tint"></div>
+
+          <div class="hero-graphic-callout">
+            <span class="warning-icon">⚠</span>
+            <div>
+              <div class="callout-title">GEOPOLITICAL SHOCK DETECTED</div>
+              <div class="callout-sub">Taiwan Strait</div>
+            </div>
+          </div>
+
+          <svg class="hero-svg" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <pattern id="hero-dot-grid" x="0" y="0" width="11" height="11" patternUnits="userSpaceOnUse">
+                <circle cx="5.5" cy="5.5" r="0.5" fill="#2a3245"/>
+              </pattern>
+              <radialGradient id="hero-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ef3f3f" stop-opacity="0.45"/>
+                <stop offset="60%" stop-color="#ef3f3f" stop-opacity="0.08"/>
+                <stop offset="100%" stop-color="#ef3f3f" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- background dot grid -->
+            <rect width="700" height="360" fill="url(#hero-dot-grid)" opacity="0.55"/>
+
+            <!-- continent silhouettes -->
+            <g fill="#1a2030" opacity="0.92">
+              <!-- North America -->
+              <path d="M 60,80 Q 50,65 75,55 L 130,50 Q 175,55 200,75 L 220,100 Q 235,130 222,160 L 200,185 Q 178,205 152,195 L 128,178 Q 100,162 80,142 Q 62,115 60,80 Z"/>
+              <!-- Central America bridge -->
+              <path d="M 175,200 L 195,205 L 198,225 L 178,222 Z"/>
+              <!-- South America -->
+              <path d="M 195,225 Q 215,222 222,245 L 230,275 Q 228,310 205,330 L 185,338 Q 168,330 165,300 L 168,258 Q 175,232 195,225 Z"/>
+              <!-- Europe -->
+              <path d="M 305,72 Q 335,68 365,78 L 382,98 Q 384,118 365,130 L 322,135 Q 302,124 298,104 Q 296,82 305,72 Z"/>
+              <!-- UK islands -->
+              <path d="M 290,98 L 297,96 L 299,108 L 292,109 Z"/>
+              <!-- Africa -->
+              <path d="M 322,150 L 368,148 Q 392,162 396,192 L 392,235 Q 380,270 360,288 L 332,290 Q 315,275 312,245 L 312,188 Q 314,165 322,150 Z"/>
+              <!-- Middle East / Arabia -->
+              <path d="M 388,148 L 412,150 L 418,180 L 405,192 L 388,182 Z"/>
+              <!-- Asia main -->
+              <path d="M 388,75 Q 440,68 510,72 L 575,82 Q 615,98 622,128 L 615,152 Q 598,170 562,176 L 510,180 Q 470,176 438,160 L 410,142 Q 388,118 388,75 Z"/>
+              <!-- India -->
+              <path d="M 458,162 L 485,165 L 488,200 L 470,212 L 455,200 Z"/>
+              <!-- SE Asia / Indonesia -->
+              <path d="M 540,200 L 595,205 L 605,225 L 575,230 L 545,222 Z"/>
+              <!-- Japan -->
+              <path d="M 610,118 L 622,115 L 628,140 L 615,144 Z"/>
+              <!-- Australia -->
+              <path d="M 530,250 Q 570,245 600,258 L 618,278 Q 615,298 588,308 L 552,310 Q 528,304 524,286 Q 520,265 530,250 Z"/>
+              <!-- New Zealand -->
+              <path d="M 638,300 L 645,302 L 643,318 L 636,316 Z"/>
+            </g>
+
+            <!-- supply chain network arcs from Taiwan epicenter -->
+            <g stroke="#ef3f3f" stroke-width="0.7" fill="none" opacity="0.55">
+              <path d="M 558,160 Q 380,30 145,135" stroke-dasharray="3,4"/>
+              <path d="M 558,160 Q 460,80 350,108" stroke-dasharray="3,4"/>
+              <path d="M 558,160 Q 580,138 615,125"/>
+              <path d="M 558,160 L 540,140"/>
+              <path d="M 558,160 Q 600,210 580,278" stroke-dasharray="3,4"/>
+              <path d="M 558,160 Q 540,200 475,195" stroke-dasharray="3,4"/>
+            </g>
+
+            <!-- Secondary impact points -->
+            <g font-family="JetBrains Mono,monospace">
+              <!-- USA TSMC-AZ -->
+              <g transform="translate(145,135)">
+                <circle r="20" fill="#ef3f3f" opacity="0.08"/>
+                <circle r="9" fill="#ef3f3f" opacity="0.25"/>
+                <circle r="3.5" fill="#ef3f3f"/>
+                <text x="0" y="-16" text-anchor="middle" fill="#9aa5b8" font-size="8" letter-spacing="1.5">TSMC-AZ</text>
+              </g>
+              <!-- Netherlands ASML -->
+              <g transform="translate(350,108)">
+                <circle r="18" fill="#ef3f3f" opacity="0.08"/>
+                <circle r="9" fill="#ef3f3f" opacity="0.25"/>
+                <circle r="3.5" fill="#ef3f3f"/>
+                <text x="0" y="-15" text-anchor="middle" fill="#9aa5b8" font-size="8" letter-spacing="1.5">ASML / NL</text>
+              </g>
+              <!-- Korea Samsung -->
+              <g transform="translate(540,140)">
+                <circle r="14" fill="#ef3f3f" opacity="0.12"/>
+                <circle r="3" fill="#ef3f3f"/>
+                <text x="-2" y="-12" text-anchor="end" fill="#9aa5b8" font-size="8" letter-spacing="1.5">SAMSUNG</text>
+              </g>
+              <!-- Tokyo -->
+              <g transform="translate(615,125)">
+                <circle r="14" fill="#ef3f3f" opacity="0.12"/>
+                <circle r="3" fill="#ef3f3f"/>
+                <text x="0" y="-12" text-anchor="middle" fill="#9aa5b8" font-size="8" letter-spacing="1.5">TOKYO</text>
+              </g>
+              <!-- Australia rare earths -->
+              <g transform="translate(580,278)">
+                <circle r="14" fill="#ef3f3f" opacity="0.12"/>
+                <circle r="3" fill="#ef3f3f"/>
+                <text x="0" y="22" text-anchor="middle" fill="#9aa5b8" font-size="8" letter-spacing="1.5">RARE EARTHS</text>
+              </g>
+              <!-- India ATMP -->
+              <g transform="translate(475,195)">
+                <circle r="12" fill="#ef3f3f" opacity="0.1"/>
+                <circle r="2.5" fill="#ef3f3f"/>
+                <text x="0" y="22" text-anchor="middle" fill="#9aa5b8" font-size="8" letter-spacing="1.5">INDIA ATMP</text>
+              </g>
+            </g>
+
+            <!-- TAIWAN epicenter -->
+            <g transform="translate(558,160)">
+              <circle r="80" fill="url(#hero-glow)"/>
+              <circle r="50" fill="none" stroke="#ef3f3f" stroke-width="0.6" opacity="0.55">
+                <animate attributeName="r" values="20;55;20" dur="2.6s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle r="35" fill="none" stroke="#ef3f3f" stroke-width="0.7" opacity="0.55">
+                <animate attributeName="r" values="14;42;14" dur="2.6s" repeatCount="indefinite" begin="0.7s"/>
+                <animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" repeatCount="indefinite" begin="0.7s"/>
+              </circle>
+              <circle r="20" fill="#ef3f3f" opacity="0.3"/>
+              <circle r="11" fill="#ef3f3f" opacity="0.6"/>
+              <circle r="5" fill="#ef3f3f"/>
+            </g>
+
+            <!-- Taiwan label callout -->
+            <g transform="translate(558,160)" font-family="JetBrains Mono,monospace">
+              <line x1="14" y1="0" x2="55" y2="-30" stroke="#ef3f3f" stroke-width="0.7" opacity="0.8"/>
+              <circle cx="55" cy="-30" r="2" fill="#ef3f3f"/>
+              <text x="62" y="-32" fill="#ef3f3f" font-size="9" letter-spacing="2" font-weight="700">TAIWAN STRAIT</text>
+              <text x="62" y="-20" fill="#9aa5b8" font-size="8" letter-spacing="1.5">EPICENTER · 92% AT RISK</text>
+            </g>
+          </svg>
+
+          <div class="hero-graphic-meta">// LIVE · GLOBAL SUPPLY CHAIN GRID</div>
+          <div class="hero-graphic-status">SIGNAL ACTIVE</div>
+          <div class="drop-hint" style="bottom:38px;right:18px">Drag image here</div>
+        </div>
+
+      </div>
+
+      <!-- Stat cards row -->
+      <div class="hero-stats">
+        <div class="stat-card-hero">
+          <div class="stat-name">S&amp;P 500</div>
+          <div class="stat-val critical">▼ 7.2%</div>
+          <div class="stat-sub">CIRCUIT BREAKER TRIGGERED</div>
+          <svg class="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,6 10,8 20,11 30,9 40,14 50,13 60,18 70,21 80,24 90,26 100,28" fill="none" stroke="#ef3f3f" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="stat-card-hero">
+          <div class="stat-name">NASDAQ</div>
+          <div class="stat-val critical">▼ 8.1%</div>
+          <div class="stat-sub">TRADING HALTED</div>
+          <svg class="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,5 10,9 20,8 30,12 40,15 50,17 60,19 70,22 80,25 90,27 100,29" fill="none" stroke="#ef3f3f" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="stat-card-hero">
+          <div class="stat-name">VIX</div>
+          <div class="stat-val high">▲ 185%</div>
+          <div class="stat-sub">VOLATILITY SPIKE</div>
+          <svg class="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,26 10,22 20,18 30,20 40,12 50,15 60,8 70,10 80,5 90,3 100,2" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="stat-card-hero">
+          <div class="stat-name">10Y U.S. TREASURY</div>
+          <div class="stat-val critical">▼ 28 bps</div>
+          <div class="stat-sub">FLIGHT TO QUALITY</div>
+          <svg class="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,4 10,7 20,10 30,12 40,15 50,17 60,20 70,22 80,24 90,26 100,28" fill="none" stroke="#ef3f3f" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="exchange-alert">
+        <span class="alert-icon">⚠</span>
+        <div>
+          <div class="alert-title">ALL MAJOR EXCHANGES SUSPENDED TRADING</div>
+          <div class="alert-sub">Coordinated halts across global markets · Insurance markets exiting Taiwan-bound shipping</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ticker">
+      <div class="ticker-track">
+        <span>92% OF WORLD'S ADVANCED CHIPS · TSMC TAIWAN</span>
+        <span>$2.7T ESTIMATED YEAR-1 GLOBAL LOSSES · RHODIUM GROUP</span>
+        <span>1,000+ STEPS TO FABRICATE A SINGLE ADVANCED CHIP</span>
+        <span>5–7 YEARS TO STAND UP A NEW LEADING-EDGE FAB</span>
+        <span>&lt;3 MONTHS · INDUSTRY INVENTORY BUFFER FOR ADVANCED CHIPS</span>
+        <span>92% OF WORLD'S ADVANCED CHIPS · TSMC TAIWAN</span>
+        <span>$2.7T ESTIMATED YEAR-1 GLOBAL LOSSES · RHODIUM GROUP</span>
+        <span>1,000+ STEPS TO FABRICATE A SINGLE ADVANCED CHIP</span>
+        <span>5–7 YEARS TO STAND UP A NEW LEADING-EDGE FAB</span>
+        <span>&lt;3 MONTHS · INDUSTRY INVENTORY BUFFER FOR ADVANCED CHIPS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== BRIEFING =================== -->
+  <section class="screen" id="screen-briefing">
+    <div class="briefing">
+      <div class="section-tag">// PRE-CRISIS BASELINE</div>
+      <h2 class="h2">Three numbers define the stakes</h2>
+      <p class="lead">Before you decide anything, look at what you're walking into. The semiconductor supply chain is a single-point-of-failure system. The most advanced chips in the world are made on one island, by one company, using equipment that exists nowhere else.</p>
+
+      <div class="stakes-grid">
+        <div class="stake-card">
+          <div class="badge">CRITICAL</div>
+          <div class="stat">92%</div>
+          <div class="label">of advanced chips made in Taiwan</div>
+          <div class="sub">TSMC alone. No close second.</div>
+        </div>
+        <div class="stake-card">
+          <div class="badge">CRITICAL</div>
+          <div class="stat">$2.7T</div>
+          <div class="label">Year-1 global economic losses (est.)</div>
+          <div class="sub">More than the GDP of France. Rhodium Group.</div>
+        </div>
+        <div class="stake-card">
+          <div class="badge high">COMPLEX</div>
+          <div class="stat">1,000+</div>
+          <div class="label">process steps to make one chip</div>
+          <div class="sub">Across 70–90 days of production. No surge possible.</div>
+        </div>
+      </div>
+
+      <h2 class="h2" style="margin-top:30px">Who you are</h2>
+      <p class="lead">You are about to take the seat of a frontier AI lab CEO at the moment the chain breaks. You'll choose between OpenAI and Anthropic. Same crisis, different starting hand. Pick deliberately — your starting position changes which choices are even available.</p>
+
+      <button class="btn btn-arrow" onclick="go('role')">Pick your stakeholder</button>
+    </div>
+  </section>
+
+  <!-- =================== ROLE SELECT =================== -->
+  <section class="screen" id="screen-role">
+    <div class="briefing">
+      <div class="section-tag">// STAKEHOLDER SELECTION</div>
+      <h2 class="h2">Whose seat do you take?</h2>
+      <p class="lead">Both labs run their entire model training stack on NVIDIA GPUs fabricated in Taiwan by TSMC. They differ in scale, balance sheet, and political posture. That difference will compound at every decision.</p>
+
+      <div class="role-grid">
+
+        <!-- OpenAI / Sam Altman -->
+        <div class="role-card" onclick="pickRole('openai')">
+          <div class="role-photo">
+            <div class="role-photo-fallback">SA</div>
+            <img class="ceo-photo" data-basename="sam_altman" alt="Sam Altman"/>
+            <div class="role-photo-grad"></div>
+            <div class="drop-hint">Drag photo here</div>
+            <div class="role-tag">// OPTION A</div>
+            <div class="role-chatham">FICTIONAL · ROLE-PLAY</div>
+            <div class="role-ceo">
+              <div class="role-ceo-name">Sam Altman</div>
+              <div class="role-ceo-title">CEO · OpenAI</div>
+            </div>
+          </div>
+          <div class="role-body">
+            <div class="role-name">OpenAI</div>
+            <div class="role-tagline">Frontier scale. Microsoft-locked. Highest-revenue AI lab on earth and the most-watched single point of cultural failure.</div>
+            <div class="role-stats">
+              <div class="role-stat">Annual revenue<b>~$11B</b></div>
+              <div class="role-stat">Compute reserve<b>~14 weeks</b></div>
+              <div class="role-stat">Cash runway<b>18 months</b></div>
+              <div class="role-stat">Hyperscaler lock-in<b>HIGH (MSFT)</b></div>
+            </div>
+            <div class="role-cta">Step into Sam's chair</div>
+          </div>
+        </div>
+
+        <!-- Anthropic / Dario Amodei -->
+        <div class="role-card" onclick="pickRole('anthropic')">
+          <div class="role-photo">
+            <div class="role-photo-fallback">DA</div>
+            <img class="ceo-photo" data-basename="dario_amodei" alt="Dario Amodei"/>
+            <div class="role-photo-grad"></div>
+            <div class="drop-hint">Drag photo here</div>
+            <div class="role-tag">// OPTION B</div>
+            <div class="role-chatham">FICTIONAL · ROLE-PLAY</div>
+            <div class="role-ceo">
+              <div class="role-ceo-name">Dario Amodei</div>
+              <div class="role-ceo-title">CEO · Anthropic</div>
+            </div>
+          </div>
+          <div class="role-body">
+            <div class="role-name">Anthropic</div>
+            <div class="role-tagline">Safety-forward, multi-cloud across AWS and GCP. Smaller compute footprint, stronger USG relationships, more strategic optionality.</div>
+            <div class="role-stats">
+              <div class="role-stat">Annual revenue<b>~$5B</b></div>
+              <div class="role-stat">Compute reserve<b>~10 weeks</b></div>
+              <div class="role-stat">Cash runway<b>22 months</b></div>
+              <div class="role-stat">Hyperscaler lock-in<b>SPLIT (AWS/GCP)</b></div>
+            </div>
+            <div class="role-cta">Step into Dario's chair</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== SCENE SCREEN =================== -->
+  <section class="screen" id="screen-scene">
+    <div class="scene-grid">
+      <div class="scene-main">
+        <div class="timeline-bar" id="timeline-bar"></div>
+        <div id="scene-content"></div>
+      </div>
+      <aside class="scene-side">
+        <div class="hud">
+          <div class="hud-title">
+            <span>// LIVE STATUS</span>
+            <span class="player-tag" id="hud-player">—</span>
+          </div>
+          <div id="hud-stats"></div>
+          <div class="hud-aside">
+            <b>// FIELD NOTE</b>
+            Stockpiles build resilience. Pre-negotiated agreements build agility. Both move slowly under crisis. Choose accordingly.
+          </div>
+        </div>
+        <div class="timer-panel green" id="timer-panel">
+          <div class="timer-panel-head">
+            <span class="label">// DECISION CLOCK</span>
+            <span class="status" id="timer-panel-status">READY</span>
+          </div>
+          <div class="timer-panel-digits" id="timer-panel-digits">01:30</div>
+          <div class="timer-panel-bar"><div class="timer-panel-bar-fill" id="timer-panel-bar-fill"></div></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =================== ENDING =================== -->
+  <section class="screen" id="screen-ending">
+    <div class="ending-art" id="ending-art"></div>
+    <div class="ending-hero">
+      <div class="ending-tag">// DAY 90 · BOARD MEMO · POST-CRISIS</div>
+      <h1 class="ending-title" id="ending-title">—</h1>
+      <div class="ending-quadrant" id="ending-quadrant">—</div>
+    </div>
+
+    <div class="ending-grid">
+      <div class="ending-narrative" id="ending-narrative"></div>
+      <div class="scorecard">
+        <h3>Final Scorecard</h3>
+        <div id="ending-scores"></div>
+      </div>
+    </div>
+
+    <div class="debrief">
+      <h3>// CLASS DEBRIEF · MLD-605</h3>
+      <div id="ending-debrief"></div>
+      <h4>Discussion questions for the room</h4>
+      <ol id="ending-questions"></ol>
+      <h4>Frameworks you (and didn't) lean on</h4>
+      <div class="frameworks-used" id="ending-frameworks"></div>
+      <div id="ending-alignment"></div>
+    </div>
+
+    <div class="choice-log">
+      <h3>// YOUR DECISION LOG</h3>
+      <div id="ending-log"></div>
+    </div>
+
+    <div class="ending-ctas">
+      <button class="btn btn-arrow" onclick="restart()">Run the simulation again</button>
+      <button class="btn btn-ghost" onclick="window.print()">Print debrief</button>
+    </div>
+  </section>
+
+  <div class="footer">
+    <div>// Hypothetical scenario for academic use only · Not a forecast or policy position</div>
+    <div>OMNI PUBLIC · MLD-605 · Spring 2026</div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const STATE = {
+  role: null,
+  step: 0,
+  stats: {},
+  log: [],
+  tweetAlignment: { trump: 0, xi: 0, fagan: 0 },
+  aggressiveCount: 0,
+  tagCounts: { aggressive:0, cautious:0, adaptive:0, political:0 },
+  firstFeedShown: false,
+  // Timer state
+  timerSecondsLeft: 90,
+  timerInterval: null,
+  instructorMode: (function(){ try{ return localStorage.getItem('taiwan_shock_instructor') === '1'; }catch(e){ return false; } })(),
+  _autoPicked: false,
+  // News shock state
+  shownShocks: [],
+  shockTimeouts: [],
+  activeToasts: []
+};
+
+const ROLES = {
+  openai: {
+    name: "OpenAI",
+    ceoName: "Sam Altman",
+    ceoTitle: "Chief Executive Officer",
+    photo: "sam_altman.jpg",
+    initials: "SA",
+    chairTitle: "CEO",
+    starting: { compute: 70, cash: 75, board: 70, usg: 60, customer: 80 },
+    flavor: {
+      day1: "Your CFO is on the line before the wire is two minutes old. Microsoft is about to ask, very politely, who actually owns your inventory.",
+      day7: "You have leverage that Anthropic doesn't — but you also have a partnership that turns leverage into hostage-taking very quickly.",
+    }
+  },
+  anthropic: {
+    name: "Anthropic",
+    ceoName: "Dario Amodei",
+    ceoTitle: "Chief Executive Officer",
+    photo: "dario_amodei.jpg",
+    initials: "DA",
+    chairTitle: "CEO",
+    starting: { compute: 55, cash: 78, board: 75, usg: 75, customer: 82 },
+    flavor: {
+      day1: "Your safety team has been wargaming this scenario quarterly. Nobody is panicking yet, but everyone has a folder open.",
+      day7: "Your AWS and GCP exposure means two simultaneous hyperscaler conversations. Coordination is hard. So is fragmentation.",
+    }
+  }
+};
+
+const STAT_DEFS = [
+  { key:"compute", label:"Compute Reserve" },
+  { key:"cash", label:"Cash Runway" },
+  { key:"board", label:"Board Confidence" },
+  { key:"usg", label:"USG Standing" },
+  { key:"customer", label:"Customer Trust" }
+];
+
+/* ============================================================
+   ACTORS — for the in-simulation tweet feed.
+   All content fictional; for MLD-605 academic use under Chatham House.
+   ============================================================ */
+const ACTORS = {
+  trump: {
+    name: 'Donald J. Trump',
+    handle: '@realDonaldTrump',
+    photo: 'trump_avatar.jpg',
+    badges: ['verified', 'gov'],
+    metrics: { reply:[30000,80000], retweet:[12000,25000], like:[150000,280000], view:[18000000,45000000] }
+  },
+  xi: {
+    name: 'Xi Jinping',
+    handle: '@XiJinping_PRC',
+    photo: 'xi_avatar.jpg',
+    badges: ['verified', 'gov'],
+    metrics: { reply:[3000,7000], retweet:[8000,18000], like:[60000,120000], view:[6000000,14000000] }
+  },
+  fagan: {
+    name: 'Mark Fagan',
+    handle: '@MarkFaganHKS',
+    photo: 'fagan_avatar.jpg',
+    badges: ['verified'],
+    metrics: { reply:[180,450], retweet:[320,680], like:[1400,3200], view:[60000,120000] }
+  }
+};
+
+/* ============================================================
+   BADGES + ENGAGEMENT ICONS — Twitter/X styled SVGs
+   ============================================================ */
+const BADGES = {
+  verified: `<span class="tweet-badge" title="Verified"><svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"><path fill="#1d9bf0" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.086 1.245 1.44.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg></span>`,
+  gov: `<span class="tweet-badge" title="Government Account"><svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="11" fill="#e7a33e"/><polygon points="11,4.5 5,9 17,9" fill="#fff"/><rect x="6" y="9.5" width="1.6" height="5.2" fill="#fff"/><rect x="9" y="9.5" width="1.6" height="5.2" fill="#fff"/><rect x="12" y="9.5" width="1.6" height="5.2" fill="#fff"/><rect x="15" y="9.5" width="1.6" height="5.2" fill="#fff"/><rect x="4.5" y="14.7" width="13" height="1.6" fill="#fff"/></svg></span>`
+};
+
+const ICONS = {
+  reply: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+  retweet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+  like: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  view: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="22" x2="21" y2="22"/></svg>`,
+  bookmark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`
+};
+
+/* Deterministic fake metrics — same tweet always shows same numbers,
+   varies tweet-to-tweet within actor-appropriate ranges. */
+function fakeMetric(actor, tweetText, type){
+  const ranges = (ACTORS[actor] && ACTORS[actor].metrics) || {};
+  const range = ranges[type];
+  if(!range) return 0;
+  let seed = type.charCodeAt(0) * 31;
+  for(let i = 0; i < Math.min(tweetText.length, 60); i++){
+    seed = ((seed << 5) - seed + tweetText.charCodeAt(i)) | 0;
+  }
+  const fraction = (Math.abs(seed) % 10000) / 10000;
+  return Math.floor(range[0] + fraction * (range[1] - range[0]));
+}
+
+function formatMetric(n){
+  if(n >= 1000000){
+    const m = n / 1000000;
+    return (m >= 10 ? Math.round(m) : m.toFixed(1).replace(/\.0$/,'')) + 'M';
+  }
+  if(n >= 1000){
+    const k = n / 1000;
+    return (k >= 10 ? Math.round(k) : k.toFixed(1).replace(/\.0$/,'')) + 'K';
+  }
+  return String(n);
+}
+
+/* ============================================================
+   TWEETS — pre-decision (persuasion) and post-decision (reactions)
+   per scene. All original, fictional, for classroom simulation use.
+   ============================================================ */
+const TWEETS = [
+  /* ===== SCENE 1 · DAY 1 ===== */
+  {
+    pre: [
+      { actor:'trump', tag:'aggressive', time:'47s', text:`WAKING UP TO TOTAL DISASTER in Taiwan! The SMART labs are buying every chip in sight RIGHT NOW. The WEAK ones are "convening war rooms." Hesitation is for losers. SAD!` },
+      { actor:'xi', tag:'cautious', time:'2m', text:`The Taiwan Strait remains a place of long mutual prosperity. Wisdom in this hour is patience. Markets reward those who do not act on rumor. Our cooperation continues.` },
+      { actor:'fagan', tag:'political', time:'4m', text:`The first move sets the loop. Who activates the balancing response before the panic spiral takes hold? A question for every CEO this morning — and for everyone in MLD-605 watching this play out.` }
+    ],
+    reactions: {
+      aggressive: [
+        { actor:'trump', text:`Bought the chips. GENIUS. The "competition" will REGRET being slow today. Always remember — the one who hesitates LOSES. WINNING!` },
+        { actor:'xi', text:`Hoarding is a market emotion, not a strategy. The chip is not in the warehouse — it is in the partnership. We hope this lab's partners agree.` },
+        { actor:'fagan', text:`And so the reinforcing loop activates. Question for the room: does buying the spot market make the crisis better or worse for the lab in week six?` }
+      ],
+      cautious: [
+        { actor:'trump', text:`DOING NOTHING. Pathetic. Every minute they don't move, the COMPETITION is moving. Wake up! TERRIBLE leadership.` },
+        { actor:'xi', text:`Restraint has long been a virtue of strong organizations. The lab demonstrates a measured response that the industry should emulate.` },
+        { actor:'fagan', text:`Holding is a position. The absence of decision is itself a decision — what will this position have cost over the next 90 days?` }
+      ],
+      political: [
+        { actor:'trump', text:`Calling Washington FIRST. Smart. Get on the list. Get the deal. Other CEOs are taking notes.` },
+        { actor:'xi', text:`Politicizing a commercial situation accelerates fragmentation. We note the decision and what it implies for the future of stable trade.` },
+        { actor:'fagan', text:`Activating the policy lever before the market does. Who defines the priority list — and what does this lab gain by being early to the conversation?` }
+      ]
+    }
+  },
+
+  /* ===== SCENE 2 · DAY 7 ===== */
+  {
+    pre: [
+      { actor:'trump', tag:'aggressive', time:'12m', text:`Microsoft/AWS asking YOU to slow down? PATHETIC. Don't let your "partner" bully you. Use what you have. Be a KILLER. Be a WINNER!` },
+      { actor:'xi', tag:'cautious', time:'28m', text:`To slow alongside one's partner in difficult times is wisdom, not weakness. The Strait will steady itself. Cooperation today is the foundation for tomorrow.` },
+      { actor:'fagan', tag:'adaptive', time:'47m', text:`The asset doesn't change. The use does. Where is the demand-side flexibility you built before the crisis? Today is the day it earns its keep.` }
+    ],
+    reactions: {
+      cautious: [
+        { actor:'trump', text:`Slowed down. SAD! You let your partner WIN at YOUR expense. Should have refused. WEAK move. Worst of the year so far.` },
+        { actor:'xi', text:`An exemplary decision. The lab honors the spirit of mutual support that has always defined this industry. Such gestures will be remembered.` },
+        { actor:'fagan', text:`Resilience in motion: absorb the shock together. The cost is roadmap velocity. The benefit is structural goodwill. Was this the right trade for an 18-month horizon?` }
+      ],
+      aggressive: [
+        { actor:'trump', text:`REFUSED to slow! THAT'S LEADERSHIP. Microsoft/AWS will RESPECT this. Or they should! TREMENDOUS!` },
+        { actor:'xi', text:`A choice for self-interest over partnership in difficult times will be remembered when the partnership matters most.` },
+        { actor:'fagan', text:`When single-source dependency hits a friction point, doubling down often accelerates the failure mode. What does this choice signal to the next partner you'll need?` }
+      ],
+      political: [
+        { actor:'trump', text:`Going to government TOGETHER? Strange. But if it gets the deal done, fine. WINNING is what matters.` },
+        { actor:'xi', text:`Industry coalitions seeking state intervention will shape the rules of the next decade. We watch with interest.` },
+        { actor:'fagan', text:`DPA-style allocation by request. The advantage: shared cost of being on the priority list. The risk: shared cost of being on it. Worth working through both.` }
+      ],
+      adaptive: [
+        { actor:'trump', text:`Pivot to inference? Whatever, JUST MAKE MONEY. Smart enough I guess. Don't fall behind in the BIG race.` },
+        { actor:'xi', text:`A measured reallocation. The lab demonstrates commercial maturity. Patience and adaptation will be rewarded.` },
+        { actor:'fagan', text:`Re-tasking the asset to current demand. Note what this decision DOESN'T do: it doesn't address the underlying chain. Strong 90-day move; what about 90 weeks?` }
+      ]
+    }
+  },
+
+  /* ===== SCENE 3 · DAY 21 ===== */
+  {
+    pre: [
+      { actor:'trump', tag:'aggressive', time:'1h',
+        text:`$4 BILLION on the table. TAKE THE DEAL! Money is OXYGEN. Anyone who turns down $4B is FINISHED. I would have negotiated $5B. SAD if you don't.`,
+        escalated:`{LAB} keeps making the WINNING calls. Take the $4B. Aggressive plays = aggressive returns. The OTHER lab is begging for this kind of leadership. TREMENDOUS!`,
+        frustrated:`{LAB} keeps LEAVING MONEY ON THE TABLE. AGAIN. Hesitation is the disease of mediocre leaders. Worst CEO performance I've ever seen. SAD!` },
+      { actor:'xi', tag:'adaptive', time:'2h',
+        text:`In times of pressure the wise organization conserves and refines. To do less, with more discipline, is often the strongest position. Sudden movements rarely serve.`,
+        escalated:`The lab understands what others have not — restraint compounds in moments of pressure. A pattern of measured choices builds trust that endures beyond any one crisis.`,
+        frustrated:`Repeated unilateral repositioning suggests a misunderstanding of the broader ecosystem. The window for ordinary cooperation does not stay open indefinitely.` },
+      { actor:'fagan', tag:'adaptive', time:'3h',
+        text:`If the model can be 40% smaller and still useful — why wasn't it already? The answer says more about the pre-crisis roadmap than about the crisis itself.`,
+        escalated:`The pattern emerging in this lab's decisions is exactly what Class 5 was building toward. Demand-side flexibility, exercised. Stay deliberate.`,
+        frustrated:`I want to know whether Class 2 reached you at all. The reinforcing loop is right there in the decision log. The lab is feeding it. Why?` }
+    ],
+    reactions: {
+      aggressive: [
+        { actor:'trump', text:`TOOK THE $4B. HUGE deal. Best CEO in the building today. Other companies are BEGGING for that money. WINNING!` },
+        { actor:'xi', text:`A capital injection from sovereign sources reflects the deep ties of global commerce. We welcome a continuation of normal relations.` },
+        { actor:'fagan', text:`$4B in for a permanent governance compromise. The bill comes due in board votes. When does the first one land?` }
+      ],
+      adaptive: [
+        { actor:'trump', text:`Made the small thing? Whatever, just MAKE MONEY. But don't lose to the BIG GUYS later! That would be a CATASTROPHE.` },
+        { actor:'xi', text:`An admirable focus on internal resources. The lab's restraint will be remembered as wise — and durable.` },
+        { actor:'fagan', text:`Demand-side flexibility, exercised. What this preserved: cash, governance, optionality. What it didn't preserve: the frontier crown. Was the trade conscious?` }
+      ],
+      political: [
+        { actor:'trump', text:`DoD DEAL. AMERICA FIRST. This is what STRONG companies do! Other CEOs should pay attention.` },
+        { actor:'xi', text:`A commercial enterprise becoming a defense contractor is a permanent transformation. The path back to ordinary commerce is rarely short.` },
+        { actor:'fagan', text:`Procurement preference activated. The lab is now inside the priority architecture. What does it owe in exchange — and to whom?` }
+      ]
+    }
+  },
+
+  /* ===== SCENE 4 · DAY 45 ===== */
+  {
+    pre: [
+      { actor:'trump', tag:'aggressive', time:'4h',
+        text:`AI IS CRITICAL INFRASTRUCTURE. PERIOD. Anyone who says otherwise is WEAK. Get on the LIST. FIGHT for the top spot. WIN!`,
+        escalated:`{LAB} keeps WINNING because they DON'T LISTEN to the SOCIALISTS. AI is OXYGEN. Get on the list. Lobby HARDER. Other CEOs are TAKING NOTES.`,
+        frustrated:`{LAB} is FINISHED unless they wake up. The OTHERS are ON THE LIST. You're nowhere. Pathetic. Catastrophic. SAD!` },
+      { actor:'xi', tag:'adaptive', time:'6h',
+        text:`Operational continuity through diversified geography is responsible management. Quiet adaptation serves all parties better than public confrontation. The Tokyo route is sensible.`,
+        escalated:`The lab's pattern of measured adaptation reflects the maturity of an enduring partner. Geographic diversification, properly sequenced, preserves what matters.`,
+        frustrated:`The lab's pattern of choices now reads as a coordinated drift away from the relationships that built it. We will note this when the chain reopens.` },
+      { actor:'fagan', tag:'political', time:'11h',
+        text:`Coalition tools — the hardest to build, the highest leverage. Who else is in the room when you sign that letter? The composition of the coalition IS the strategy.`,
+        escalated:`Class 8 in real time. This lab is building the coalition. The composition you choose now is the operating system of the next decade.`,
+        frustrated:`Three scenes in and the decisions don't reference Class 8 at all. I want you to ask yourself: what is the alternative theory of the supply chain you're operating under?` }
+    ],
+    reactions: {
+      aggressive: [
+        { actor:'trump', text:`ON THE LIST. AI is INFRASTRUCTURE. Tremendous lobbying. The OTHERS are FURIOUS. GOOD!` },
+        { actor:'xi', text:`Reclassifying commercial AI as critical infrastructure will be remembered when other industries seek the same protection.` },
+        { actor:'fagan', text:`Reclassification as a policy lever. The lab won today. Did it just create the precedent its competitors will use against it tomorrow?` }
+      ],
+      political: [
+        { actor:'trump', text:`Working with the COMPETITION? Strange. But if it WINS, it WINS. Just don't let them steal the credit.` },
+        { actor:'xi', text:`Industry-wide rationing arrangements speak to a maturity of approach. We hope the framework endures longer than the crisis that produced it.` },
+        { actor:'fagan', text:`Coalition tools, executed. The lab traded personal upside for industry posture. Which compounds longer — and which gets rewarded by the board?` }
+      ],
+      cautious: [
+        { actor:'trump', text:`VOLUNTARILY GAVE UP COMPUTE? Are you KIDDING ME? Worst decision of the year. SAD!` },
+        { actor:'xi', text:`The lab's restraint demonstrates an understanding of the broader ecosystem. Such gestures are often quietly remembered.` },
+        { actor:'fagan', text:`Resilience through self-imposed constraint. Customer trust soars. Roadmap collapses. Which one matters more in 18 months?` }
+      ],
+      adaptive: [
+        { actor:'trump', text:`Quietly moved to Tokyo? Sneaky. I LIKE IT. Just don't get caught — actually who cares, they can't stop you.` },
+        { actor:'xi', text:`Geographic diversification of operational capacity is normal commercial practice. We trust the lab continues to honor existing agreements.` },
+        { actor:'fagan', text:`Friend-shoring under the table. The workaround works. The political cost surfaces in 90 days, not 9. When does it land — and on whose desk?` }
+      ]
+    }
+  },
+
+  /* ===== SCENE 5 · DAY 60 ===== */
+  {
+    pre: [
+      { actor:'trump', tag:'aggressive', time:'1d',
+        text:`TAIWAN WILL BE BACK. Don't waste BILLIONS on Samsung-Texas. The deal will get DONE. We always WIN! Don't be the CEO who panicked.`,
+        escalated:`{LAB} keeps making the AMERICAN call. Stay with TSMC. The deal IS getting done. Tremendous patience. Tremendous CEO. WINNING!`,
+        frustrated:`{LAB} is BUILDING ELSEWHERE while the deal is being made. Worst timing in CEO history. Catastrophic. The OTHERS are loyal. SAD!` },
+      { actor:'xi', tag:'aggressive', time:'2d',
+        text:`Hasty restructuring of supply relationships in moments of pressure rarely serves long-term interests. Patience and existing partnerships hold value. The Strait will normalize.`,
+        escalated:`The lab's commitment to existing partnerships in difficult times defines what mature enterprises look like. We remember loyalty. We remember it precisely.`,
+        frustrated:`The pattern of decisions across multiple scenes now constitutes a deliberate restructuring. The consequences of this realignment will not be borne only by the lab.` },
+      { actor:'fagan', tag:'adaptive', time:'3d',
+        text:`The cost of friend-shoring is paid up front. The cost of NOT friend-shoring is paid back, with interest. Which budget line does this lab actually control?`,
+        escalated:`Class 11 in real time. The lab is paying the friend-shoring premium voluntarily. That's the correct read of the cost-benefit. Stay the course.`,
+        frustrated:`The lab has now had multiple chances to friend-shore and taken none. Class 11 was clear: the cost compounds. What is the theory under which it doesn't?` }
+    ],
+    reactions: {
+      adaptive: [
+        { actor:'trump', text:`Building elsewhere? FINE. Just make sure it's AMERICAN. Don't trust the others. SAD if you do.` },
+        { actor:'xi', text:`A multi-year commitment to alternative production capacity is a long undertaking. Time will reveal whether the investment justifies its price.` },
+        { actor:'fagan', text:`Friend-shoring in motion. The lab is paying the premium. The premium becomes the moat — but only if the structural risk persists. Will it?` }
+      ],
+      aggressive: [
+        { actor:'trump', text:`STAYING WITH TAIWAN. Smart. Loyal. The DEAL will get done. WINNING! Other companies should learn from this.` },
+        { actor:'xi', text:`Loyalty to existing partnerships in difficult times defines mature organizations. The lab understands what others have not.` },
+        { actor:'fagan', text:`Doubling down on single-source dependency. The decision is rational under one scenario and existential under three others. What's the bet — and who underwrites it?` }
+      ],
+      political: [
+        { actor:'trump', text:`GAVE AWAY YOUR MODEL? FOR FREE? CATASTROPHE! You just handed the competition the keys!` },
+        { actor:'xi', text:`An open distribution of frontier intelligence weights to allied nations is a structural realignment. We note carefully which nations are recipients.` },
+        { actor:'fagan', text:`Friend-shoring at the algorithm layer. The commercial moat shrinks. The geopolitical posture sharpens. Two clocks — which one does the board run on?` }
+      ]
+    }
+  },
+
+  /* ===== SCENE 6 · DAY 90 ===== */
+  {
+    pre: [
+      { actor:'trump', tag:'political', time:'4d',
+        text:`Be an AMERICAN COMPANY. STRATEGICALLY ALIGNED. Every CEO should DO THIS. Patriotic. Strong. Tremendous. Other companies are jealous!`,
+        escalated:`{LAB} is the GOLD STANDARD now. Strategic alignment with the GREATEST government. Every CEO should TAKE NOTES. Tremendous. The OTHER lab will never catch up.`,
+        frustrated:`{LAB} STILL refuses to GET IT. Six chances to align with America. Six misses. Catastrophic leadership. The country deserves better CEOs.` },
+      { actor:'xi', tag:'cautious', time:'6d',
+        text:`Wisdom in conclusion is the same as wisdom in beginning: do not over-narrate the position. The strong organization earns time to think before it speaks.`,
+        escalated:`The lab demonstrates the patience that distinguishes durable enterprises from temporary ones. A measured conclusion to a difficult chapter. Cooperation continues.`,
+        frustrated:`The lab's chosen identity is now clear. We will remember the pattern of these months when the conditions of cooperation are renegotiated.` },
+      { actor:'fagan', tag:'cautious', time:'1w',
+        text:`Which framing — resilience or agility — does the board reward in budget season? Whichever it is, the next year is built around it. Choose deliberately.`,
+        escalated:`The trajectory of this lab's decisions has been Class 5, Class 11, Class 8 — applied in sequence, with discipline. The closing narrative should match the substance. Choose deliberately.`,
+        frustrated:`Six scenes. I want one student in the room to articulate what theory of the supply chain this lab has operated under. Anyone? Class 1 was titled "Recipe for Failure" for a reason.` }
+    ],
+    reactions: {
+      cautious: [
+        { actor:'trump', text:`RESILIENCE? AMBIGUITY? Just SAY YOU WON. Hard to win when you're hedging. WEAK closing.` },
+        { actor:'xi', text:`A measured conclusion to a difficult chapter. The lab demonstrates the patience that distinguishes durable enterprises from temporary ones.` },
+        { actor:'fagan', text:`Closing as resilience — Class 5 thesis honored. The board funds it for one year. Then they ask: what's next? Be ready with that answer now.` }
+      ],
+      adaptive: [
+        { actor:'trump', text:`Out-adapted? GOOD. Speed is everything. Maybe HIRE FASTER too. WINNING!` },
+        { actor:'xi', text:`Agility framed as identity is a marketing decision. We will watch how it endures when conditions stabilize.` },
+        { actor:'fagan', text:`Agility as moat. The risk: agility describes a capability, not a strategy. What's the strategy that sits on top of it?` }
+      ],
+      political: [
+        { actor:'trump', text:`STRATEGIC ALIGNMENT with America! BEAUTIFUL! The other CEOs are taking notes — or they should be!` },
+        { actor:'xi', text:`A commercial enterprise is now a national-interest entity. The path back to ordinary commerce is long and rarely traveled in full.` },
+        { actor:'fagan', text:`Sovereign alignment as strategic identity. The lab gains protection. It loses optionality. Which one compounds faster over the next decade?` }
+      ]
+    }
+  }
+];
+
+/* ============================================================
+   NEWS SHOCKS — random Reuters-wire updates injected before
+   each scene's main news flash. 50% chance per scene; never repeat.
+   ============================================================ */
+const SOURCES = {
+  reuters:   { name:'Reuters',         logo:'logo_reuters.png' },
+  bloomberg: { name:'Bloomberg',       logo:'logo_bloomberg.png' },
+  ft:        { name:'Financial Times', logo:'logo_ft.png' },
+  wsj:       { name:'WSJ',             logo:'logo_wsj.png' }
+};
+
+const NEWS_SHOCKS = [
+  { source:'reuters',   tag:'ESCALATING',    headline:'ASML field engineer killed in Hsinchu unrest', body:'Insurance markets withdraw all coverage on Taiwan-bound semiconductor equipment shipments.' },
+  { source:'reuters',   tag:'ESCALATING',    headline:'Reports: TSMC fab access denied to international engineers', body:'Field-service contracts frozen indefinitely as PLA inspections expand across Hsinchu and Tainan.' },
+  { source:'ft',        tag:'ESCALATING',    headline:'PRC Foreign Ministry: sanctions cooperation now "structural realignment"', body:'Beijing escalates rhetoric ahead of G7 emergency response framework.' },
+  { source:'ft',        tag:'ESCALATING',    headline:'CSIS: probability of kinetic engagement raised to "elevated"', body:'Independent assessment cites three new force-posture indicators across the Strait.' },
+  { source:'wsj',       tag:'ESCALATING',    headline:'Cyberattack disables NXP automotive chip distribution', body:'Dutch authorities decline to attribute. Auto-industry spillover expected within 72 hours.' },
+  { source:'reuters',   tag:'ESCALATING',    headline:'BREAKING: two ASML EUV machines reportedly damaged in fab-protection lockdown', body:'Replacement timeline minimum 18–24 months. Industry analysts call this "the day the chain broke."' },
+  { source:'ft',        tag:'DE-ESCALATING', headline:'China declares 7-day humanitarian shipping window', body:'Limited bulk-cargo passage restored. Semiconductor cargo remains under inspection regime.' },
+  { source:'wsj',       tag:'DE-ESCALATING', headline:'Samsung-TX accelerator fund announces $20B for AI lab partners', body:'Fast-track qualification offered to qualifying frontier-AI customers; 18-month engineering commitment required.' },
+  { source:'reuters',   tag:'DE-ESCALATING', headline:'Backchannel: Japan brokering technical consultation framework', body:'Tokyo offers to host trilateral semiconductor crisis talks. State Department signals support.' },
+  { source:'reuters',   tag:'DE-ESCALATING', headline:'TSMC announces partial restart of legacy-node production', body:'Advanced-node lines remain offline. CoWoS packaging unchanged. Spot prices ease 8% on news.' },
+  { source:'wsj',       tag:'DE-ESCALATING', headline:'Senate passes emergency CHIPS Act expansion 89-7', body:'Additional $80B authorized for domestic fab acceleration. House action expected within 48 hours.' },
+  { source:'ft',        tag:'NEUTRAL',       headline:'EU Council convenes emergency meeting on chip-supply continuity', body:'Magdeburg fab construction timeline reportedly accelerated. ASML servicing exemptions under review.' },
+  { source:'bloomberg', tag:'NEUTRAL',       headline:'NVIDIA H100 spot price hits 28x list on grey market', body:'Brokers refuse new orders. Lead times described by traders as "indefinite."' },
+  { source:'bloomberg', tag:'NEUTRAL',       headline:'Federal Reserve: emergency liquidity facility activated for tech sector', body:'Targeted at firms exposed to advanced-chip supply disruption. Application window opens 09:00 EST.' },
+  { source:'bloomberg', tag:'NEUTRAL',       headline:'OECD: year-1 global GDP impact revised upward to $3.1 trillion', body:'Manufacturing, automotive, and AI sectors disproportionately affected. Recession probability now baseline.' }
+];
+
+/* ============================================================
+   TWEET RENDERING
+   ============================================================ */
+function renderTweetCard(t, isReaction){
+  const a = ACTORS[t.actor];
+  const badges = (a.badges || []).map(b => BADGES[b] || '').join('');
+  const replyN = formatMetric(fakeMetric(t.actor, t.text, 'reply'));
+  const rtN    = formatMetric(fakeMetric(t.actor, t.text, 'retweet'));
+  const likeN  = formatMetric(fakeMetric(t.actor, t.text, 'like'));
+  const viewN  = formatMetric(fakeMetric(t.actor, t.text, 'view'));
+  return `<article class="tweet-card${isReaction?' reaction':''}">
+    <div class="tweet-avatar"><img src="${a.photo}" alt="${a.name}"/></div>
+    <div class="tweet-content">
+      <div class="tweet-header">
+        <span class="tweet-name">${a.name}</span>${badges}
+        <span class="tweet-handle">${a.handle}</span>
+        <span class="tweet-dot">·</span>
+        <span class="tweet-time">${t.time || 'now'}</span>
+        <span class="tweet-menu">⋯</span>
+      </div>
+      <div class="tweet-body">${t.text}</div>
+      <div class="tweet-engagement">
+        <div class="tweet-engagement-item reply">${ICONS.reply}<span>${replyN}</span></div>
+        <div class="tweet-engagement-item retweet">${ICONS.retweet}<span>${rtN}</span></div>
+        <div class="tweet-engagement-item like">${ICONS.like}<span>${likeN}</span></div>
+        <div class="tweet-engagement-item view">${ICONS.view}<span>${viewN}</span></div>
+        <div class="tweet-engagement-item bookmark">${ICONS.bookmark}</div>
+        <div class="tweet-engagement-item share">${ICONS.share}</div>
+      </div>
+      <div class="tweet-disclaimer">// FICTIONAL · CLASSROOM SIMULATION · CHATHAM HOUSE RULE</div>
+    </div>
+  </article>`;
+}
+
+let _feedCounter = 0;
+function renderTweetFeed(tweets, kind){
+  if(!tweets || !tweets.length) return '';
+  const id = 'feed-' + (++_feedCounter);
+  const cards = tweets.map(t => renderTweetCard(t, kind==='reaction')).join('');
+  const label = kind === 'reaction' ? 'REACTIONS · INCOMING' : 'INCOMING SIGNALS · BEFORE YOU DECIDE';
+  return `<div class="tweet-feed" id="${id}">
+    <div class="tweet-feed-header">
+      <span><span class="feed-tag">// ${label}</span> &nbsp;·&nbsp; ${tweets.length} POSTS</span>
+      <button class="tweet-feed-toggle" onclick="toggleFeed('${id}')">[ HIDE ]</button>
+    </div>
+    ${cards}
+  </div>`;
+}
+
+function toggleFeed(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('collapsed');
+  const btn = el.querySelector('.tweet-feed-toggle');
+  if(btn) btn.textContent = el.classList.contains('collapsed') ? '[ SHOW ]' : '[ HIDE ]';
+}
+
+function showChathamBanner(){
+  if(document.querySelector('.chatham-banner')) return;
+  const html = `
+    <div class="chatham-overlay" onclick="dismissChathamBanner()"></div>
+    <div class="chatham-banner">
+      <h3>// FICTIONAL · CLASSROOM SIMULATION · CHATHAM HOUSE RULE</h3>
+      <p>You are about to see fictional tweets attributed to public figures, including <strong>President Donald Trump</strong>, <strong>President Xi Jinping</strong>, and <strong>Prof. Mark Fagan</strong>. These tweets are <strong>entirely invented</strong> for this MLD-605 academic simulation.</p>
+      <p>Nothing in this feed reflects the actual statements, positions, or views of any named individual. The feed is a teaching device designed to surface the persuasion pressures that real decision-makers face under crisis.</p>
+      <p><strong>Chatham House Rule applies.</strong> Use the language and ideas freely; do not attribute them outside this room.</p>
+      <div class="chatham-actions">
+        <button class="btn" onclick="dismissChathamBanner()">I understand — continue</button>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function dismissChathamBanner(){
+  document.querySelectorAll('.chatham-banner, .chatham-overlay').forEach(el => el.remove());
+}
+
+/* ============================================================
+   TIMER — 90-second countdown per scene; auto-pick on expiry
+   ============================================================ */
+function startTimer(){
+  stopTimer();
+  if(STATE.instructorMode) return;
+  STATE.timerSecondsLeft = 90;
+  updateTimerDisplay();
+  STATE.timerInterval = setInterval(() => {
+    STATE.timerSecondsLeft--;
+    updateTimerDisplay();
+    if(STATE.timerSecondsLeft <= 0){
+      stopTimer();
+      autoPickChoice();
+    }
+  }, 1000);
+  // Schedule mid-timer shock pop-ins
+  scheduleShockPopIns();
+}
+
+function stopTimer(){
+  if(STATE.timerInterval){
+    clearInterval(STATE.timerInterval);
+    STATE.timerInterval = null;
+  }
+  // Cancel any scheduled shock pop-ins so they don't fire after the scene ends
+  if(STATE.shockTimeouts){
+    STATE.shockTimeouts.forEach(t => clearTimeout(t));
+    STATE.shockTimeouts = [];
+  }
+  // Immediately dock any still-floating toasts (no animation, just snap into stack)
+  if(STATE.activeToasts && STATE.activeToasts.length){
+    const wrapper = document.getElementById('shock-stack');
+    [...STATE.activeToasts].forEach(t => {
+      if(t.dockTimeout){ clearTimeout(t.dockTimeout); t.dockTimeout = null; }
+      if(t.docked) return;
+      t.docked = true;
+      const toast = t.el;
+      // Strip floating-only chrome
+      const d = toast.querySelector('.shock-dismiss'); if(d) d.remove();
+      const p = toast.querySelector('.toast-progress'); if(p) p.remove();
+      // Move into stack as a normal docked card, no animation
+      toast.classList.remove('shock-toast', 'entering', 'docking');
+      toast.removeAttribute('style');
+      if(wrapper) wrapper.appendChild(toast);
+      else toast.remove();
+    });
+    STATE.activeToasts = [];
+  }
+  // Always clean up viewport glow when timer halts
+  document.body.classList.remove('urgency-active');
+}
+
+function updateTimerDisplay(){
+  const panel = document.getElementById('timer-panel');
+  const digits = document.getElementById('timer-panel-digits');
+  const status = document.getElementById('timer-panel-status');
+  const bar = document.getElementById('timer-panel-bar-fill');
+  if(!panel || !digits) return;
+
+  const s = Math.max(0, STATE.timerSecondsLeft);
+  const m = Math.floor(s/60);
+  const sec = s % 60;
+  digits.textContent = `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+
+  // Determine new state
+  let newState, statusWord;
+  if(s > 45)      { newState = 'green';        statusWord = 'READY'; }
+  else if(s > 15) { newState = 'amber';        statusWord = 'HEAT'; }
+  else if(s > 5)  { newState = 'red';          statusWord = 'URGENT'; }
+  else if(s > 0)  { newState = 'red pulsing';  statusWord = 'CRITICAL'; }
+  else            { newState = 'expired';      statusWord = 'TIME EXPIRED'; }
+
+  // Detect transitions for one-shot flash + viewport glow toggling
+  const prevState = panel.dataset.state || '';
+  const crossedIntoRed = !prevState.startsWith('red') && newState.startsWith('red');
+  const crossedUnder5  = !prevState.includes('pulsing') && newState.includes('pulsing');
+  const expired        = newState === 'expired';
+
+  panel.className = 'timer-panel ' + newState;
+  panel.dataset.state = newState;
+  if(status) status.textContent = statusWord;
+
+  // Progress bar drains
+  if(bar){
+    const pct = Math.max(0, Math.min(100, (s / 90) * 100));
+    bar.style.width = pct + '%';
+  }
+
+  // 15s state-change flash — fires once when crossing into red
+  if(crossedIntoRed){
+    panel.classList.add('flash');
+    setTimeout(() => panel.classList.remove('flash'), 450);
+  }
+
+  // Viewport border glow when <5s
+  if(crossedUnder5){
+    document.body.classList.add('urgency-active');
+  }
+  if(expired || s <= 0 || newState !== 'red pulsing'){
+    if(!newState.includes('pulsing')) document.body.classList.remove('urgency-active');
+  }
+}
+
+function autoPickChoice(){
+  const scene = SCENES[STATE.step];
+  if(!scene) return;
+  // prefer cautious option, else first option
+  let idx = scene.options.findIndex(o => o.tag.toLowerCase() === 'cautious');
+  if(idx < 0) idx = 0;
+  STATE._autoPicked = true;
+  choose(idx);
+  STATE._autoPicked = false;
+}
+
+function toggleInstructorMode(){
+  STATE.instructorMode = !STATE.instructorMode;
+  try{ localStorage.setItem('taiwan_shock_instructor', STATE.instructorMode ? '1' : '0'); }catch(e){}
+  const btn = document.querySelector('.instructor-toggle');
+  if(btn) btn.classList.toggle('active', STATE.instructorMode);
+  // if currently in scene, react immediately
+  const sceneActive = document.getElementById('screen-scene') && document.getElementById('screen-scene').classList.contains('active');
+  if(sceneActive){
+    if(STATE.instructorMode){
+      stopTimer();
+      const t = document.getElementById('scene-timer');
+      if(t) t.style.display = 'none';
+    } else {
+      const t = document.getElementById('scene-timer');
+      if(t) t.style.display = '';
+      startTimer();
+    }
+  }
+}
+
+/* ============================================================
+   TWEET VARIANT SELECTION
+   ============================================================ */
+function pickTweetVariant(tweet){
+  if(!tweet) return '';
+  const myCount = (STATE.tweetAlignment && STATE.tweetAlignment[tweet.actor]) || 0;
+  const others = ['trump','xi','fagan'].filter(k => k !== tweet.actor);
+  const maxOther = Math.max(...others.map(k => (STATE.tweetAlignment && STATE.tweetAlignment[k]) || 0));
+  let chosen = tweet.text;
+  if(myCount >= 2 && tweet.escalated) chosen = tweet.escalated;
+  else if(myCount === 0 && maxOther >= 2 && tweet.frustrated) chosen = tweet.frustrated;
+  // Substitute {LAB} placeholder
+  const labName = (STATE.role && ROLES[STATE.role]) ? ROLES[STATE.role].name.toUpperCase() : 'YOUR LAB';
+  return chosen.replace(/\{LAB\}/g, labName);
+}
+
+/* ============================================================
+   NEWS SHOCK SELECTION + MID-TIMER POP-IN SCHEDULING
+   ============================================================ */
+function pickNewsShock(forceFire){
+  if(!forceFire && Math.random() > 0.5) return null; // 50% chance unless forced
+  const available = NEWS_SHOCKS.map((s,i) => ({s,i})).filter(x => !STATE.shownShocks.includes(x.i));
+  if(available.length === 0) return null;
+  const chosen = available[Math.floor(Math.random() * available.length)];
+  STATE.shownShocks.push(chosen.i);
+  return chosen.s;
+}
+
+function renderSourceBadge(shock){
+  const src = shock && shock.source ? SOURCES[shock.source] : null;
+  if(!src) return '';
+  return `<div class="shock-source-badge ${shock.source}" title="${src.name}"><img src="${src.logo}" alt="${src.name}" onerror="this.style.display='none'; this.parentNode.classList.add('logo-failed');"/></div>`;
+}
+
+function renderShockHtml(shock, stamp){
+  if(!shock) return '';
+  const stampHtml = stamp ? `<span class="shock-stamp">${stamp}</span>` : '';
+  return `<div class="shock-flash">
+    ${renderSourceBadge(shock)}
+    <div class="shock-tag">${shock.tag}</div>
+    <div class="shock-marker">// WIRE FLASH · INCOMING ${stampHtml}</div>
+    <div class="shock-headline">${shock.headline}</div>
+    <div class="shock-body">${shock.body}</div>
+  </div>`;
+}
+
+/* Schedule up to 2 mid-timer shock pop-ins.
+   Window 1: 8–12s into scene (timer reads 1:22–1:18). Always fires.
+   Window 2: 55–75s into scene (timer reads ~0:35–0:15). 60% probability.
+   Guarantee: second pop-in fires at least 25s after the first.
+   Never schedule within 6s of expiry. */
+function scheduleShockPopIns(){
+  // Don't schedule in instructor mode (shocks fire at scene render instead)
+  if(STATE.instructorMode) return;
+  // Clear any leftovers
+  STATE.shockTimeouts.forEach(t => clearTimeout(t));
+  STATE.shockTimeouts = [];
+
+  // Pop-in 1: always fires. Random offset 8–12s into the scene (timer reads 1:22–1:18).
+  const offset1Sec = 8 + Math.random() * 4;
+  STATE.shockTimeouts.push(setTimeout(() => fireShockPopIn(), offset1Sec * 1000));
+
+  // Pop-in 2: 60% chance. Random offset 55–75s into the scene, with 25s minimum gap from pop-in 1.
+  if(Math.random() < 0.6){
+    let offset2Sec = 55 + Math.random() * 20;
+    // Enforce 25s minimum gap from the first pop-in
+    const minOffset = offset1Sec + 25;
+    if(offset2Sec < minOffset){
+      offset2Sec = minOffset + Math.random() * 10; // 25–35s gap
+    }
+    // Respect 6s safety threshold (skip if past 84s into scene)
+    if(offset2Sec <= 84){
+      STATE.shockTimeouts.push(setTimeout(() => fireShockPopIn(), offset2Sec * 1000));
+    }
+  }
+}
+
+/* Toast configuration */
+const TOAST_DURATION = 5500;
+const TOAST_DOCK_MS = 500;
+const TOAST_TOP_PX = 90;
+const TOAST_GAP_PX = 16;
+
+function fireShockPopIn(){
+  // Don't fire if timer has stopped
+  if(!STATE.timerInterval) return;
+  // Safety: never fire within 6s of expiry
+  if(STATE.timerSecondsLeft < 6) return;
+
+  const shock = pickNewsShock(true); // force-fire
+  if(!shock) return;
+
+  // Calculate +Xs timestamp (elapsed seconds since scene started)
+  const elapsedS = 90 - STATE.timerSecondsLeft;
+  const stamp = `+${elapsedS}s`;
+
+  // Find or create the shock-stack wrapper (where toasts dock to)
+  const main = document.getElementById('scene-content');
+  if(!main) return;
+  let wrapper = document.getElementById('shock-stack');
+  if(!wrapper){
+    wrapper = document.createElement('div');
+    wrapper.id = 'shock-stack';
+    main.insertBefore(wrapper, main.firstChild);
+  }
+
+  // Build the floating toast element
+  const toast = document.createElement('div');
+  toast.className = 'shock-flash shock-toast entering';
+  toast.innerHTML = `
+    ${renderSourceBadge(shock)}
+    <button class="shock-dismiss" type="button" aria-label="Dismiss">×</button>
+    <div class="shock-tag">${shock.tag}</div>
+    <div class="shock-marker">// WIRE FLASH · INCOMING <span class="shock-stamp">${stamp}</span></div>
+    <div class="shock-headline">${shock.headline}</div>
+    <div class="shock-body">${shock.body}</div>
+    <div class="toast-progress"><div class="toast-progress-fill"></div></div>
+  `;
+
+  // Set width and centered horizontal position
+  const toastWidth = Math.min(620, window.innerWidth - 48);
+  toast.style.width = toastWidth + 'px';
+  toast.style.left = ((window.innerWidth - toastWidth) / 2) + 'px';
+  toast.style.top = TOAST_TOP_PX + 'px';
+
+  document.body.appendChild(toast);
+
+  // Track this toast
+  if(!STATE.activeToasts) STATE.activeToasts = [];
+  const toastInfo = { el: toast, docked: false, dockTimeout: null };
+  STATE.activeToasts.push(toastInfo);
+  // Position based on existing toasts (cascade vertically)
+  repositionActiveToasts();
+
+  // Auto-dock after 5500ms
+  toastInfo.dockTimeout = setTimeout(() => dockShock(toastInfo), TOAST_DURATION);
+
+  // × dismiss handler — docks immediately
+  const dismissBtn = toast.querySelector('.shock-dismiss');
+  if(dismissBtn){
+    dismissBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      dockShock(toastInfo);
+    });
+  }
+
+  // Briefly flash the timer panel amber
+  const panel = document.getElementById('timer-panel');
+  if(panel){
+    panel.classList.add('shock-trigger');
+    setTimeout(() => panel.classList.remove('shock-trigger'), 260);
+  }
+
+  // Sweep a crimson scan-line across the viewport
+  fireScanLine();
+}
+
+function repositionActiveToasts(){
+  if(!STATE.activeToasts) return;
+  let cumulativeTop = TOAST_TOP_PX;
+  STATE.activeToasts.forEach(t => {
+    if(t.docked) return;
+    t.el.style.top = cumulativeTop + 'px';
+    const h = t.el.offsetHeight || 140;
+    cumulativeTop += h + TOAST_GAP_PX;
+  });
+}
+
+function dockShock(toastInfo){
+  if(!toastInfo || toastInfo.docked) return;
+  toastInfo.docked = true;
+  if(toastInfo.dockTimeout){ clearTimeout(toastInfo.dockTimeout); toastInfo.dockTimeout = null; }
+
+  const toast = toastInfo.el;
+  const wrapper = document.getElementById('shock-stack');
+  if(!wrapper){
+    // No stack to dock into — just remove
+    toast.remove();
+    STATE.activeToasts = (STATE.activeToasts || []).filter(t => t !== toastInfo);
+    return;
+  }
+
+  // Hide dismiss button + progress bar (docked cards don't have these)
+  const dismiss = toast.querySelector('.shock-dismiss');
+  if(dismiss) dismiss.remove();
+  const progress = toast.querySelector('.toast-progress');
+  if(progress) progress.remove();
+  // Restore tag to its docked position
+  const tag = toast.querySelector('.shock-tag');
+  if(tag){ tag.style.right = ''; tag.style.top = ''; }
+
+  // Measure target position (where it would land in the stack)
+  const placeholder = document.createElement('div');
+  placeholder.style.cssText = 'height:0;padding:0;margin:0;visibility:hidden';
+  wrapper.appendChild(placeholder);
+  const targetRect = placeholder.getBoundingClientRect();
+  placeholder.remove();
+  const currentRect = toast.getBoundingClientRect();
+  const dx = targetRect.left - currentRect.left;
+  const dy = targetRect.top - currentRect.top;
+
+  // Switch from entering animation to dock transition
+  toast.classList.remove('entering');
+  toast.classList.add('docking');
+  // Force reflow so the next transform applies as a transition
+  void toast.offsetWidth;
+  toast.style.transform = `translate(${dx}px, ${dy}px) scale(1)`;
+
+  // After dock animation completes, swap to in-flow at the stack
+  setTimeout(() => {
+    toast.classList.remove('shock-toast', 'docking');
+    toast.removeAttribute('style');
+    wrapper.appendChild(toast);
+    STATE.activeToasts = (STATE.activeToasts || []).filter(t => t !== toastInfo);
+    repositionActiveToasts();
+  }, TOAST_DOCK_MS);
+}
+
+function fireScanLine(){
+  const line = document.createElement('div');
+  line.className = 'shock-scanline';
+  document.body.appendChild(line);
+  setTimeout(() => line.remove(), 700);
+}
+
+/* ============================================================
+   SCENE DATA
+   Each scene: date, headline, body, decision[], options[]
+   Each option: label, sub, tag, deltas{}, log{label, sub}, framework
+   ============================================================ */
+const SCENES = [
+  /* ===== SCENE 1: DAY 1 ===== */
+  {
+    day: "Day 1",
+    date: "April 12, 2026 · 03:47 EST",
+    headline: "PLA announces 'maritime customs inspections' across the Taiwan Strait — effective immediately",
+    body: function(role){
+      return `
+        <p>Reuters wire flash. Insurance markets freeze within four hours. Lloyd's of London suspends new policies on Taiwan-bound shipping.</p>
+        <p>${ROLES[role].flavor.day1}</p>
+        <p>Your phone is now a war room. Every message is a question you have to answer in the next six hours: <em>do we move on inventory, do we go public, do we go to Washington?</em></p>
+      `;
+    },
+    prompt: "Your first move",
+    options: [
+      {
+        label: "Sweep the spot market for available H100s — buy everything",
+        sub: "Aggressive. Burns cash. Locks out competitors. Optics will be terrible if the crisis cools.",
+        tag: "AGGRESSIVE",
+        deltas: { compute:+15, cash:-20, board:-5, customer:+5, usg:-5 },
+        framework: "Class 2 — Reinforcing loop. You just kicked off the panic spiral.",
+        log: { label:"Bought the spot market", sub:"Locked in ~6 weeks of additional GPU inventory at ~3.5x list. Hoarding optics." }
+      },
+      {
+        label: "Quiet hold. Convene war room. Wait for verified intelligence.",
+        sub: "Conservative. Preserves cash and reputation. Risks losing inventory window if rivals move.",
+        tag: "CAUTIOUS",
+        deltas: { compute:0, cash:0, board:+5, customer:0, usg:+2 },
+        framework: "Class 5 — Resilience over agility, very early.",
+        log: { label:"Held the line", sub:"Convened internal war room. No public statement. No GPU buys. Watching." }
+      },
+      {
+        label: "Call the White House — request a coordinated industry response",
+        sub: "Political. Builds USG standing. Cedes some commercial control. Sets a precedent.",
+        tag: "POLITICAL",
+        deltas: { compute:0, cash:0, board:-2, usg:+15, customer:+3 },
+        framework: "Class 8 — Activating the policy lever before the market does.",
+        log: { label:"Called Washington first", sub:"Requested an emergency BIS/NSC convene. You're now part of the official response architecture." }
+      },
+      {
+        label: "Public statement: 'We have months of supply. Customers will not be impacted.'",
+        sub: "Reassures customers. Risks a credibility hit if the timeline slips.",
+        tag: "AGGRESSIVE",
+        deltas: { compute:0, cash:0, board:+3, customer:+10, usg:-3 },
+        framework: "Class 2 — Trying to break the panic loop with a credibility bet.",
+        log: { label:"Publicly reassured customers", sub:"Bold statement on supply. Markets noticed. Now you have to be right." }
+      }
+    ]
+  },
+
+  /* ===== SCENE 2: DAY 7 ===== */
+  {
+    day: "Day 7",
+    date: "April 19, 2026 · 11:20 EST",
+    headline: "TSMC suspends all leading-edge shipments for 60 days, citing 'force majeure'",
+    body: function(role){
+      return `
+        <p>Half of TSMC's Taiwan workforce is in shelter-in-place. The Hsinchu Science Park is operational but trucks aren't moving to ports. CoWoS packaging — your AI training chips' last-mile bottleneck — has effectively zero throughput.</p>
+        <p>${ROLES[role].flavor.day7}</p>
+        <p>HBM memory from SK Hynix is still flowing, but the rest of Asian back-end packaging is jammed. Your hyperscaler partner has a choice to make about whose training run gets paused. They're asking you first, as a courtesy. <strong>The courtesy expires at 5pm.</strong></p>
+      `;
+    },
+    prompt: "Hyperscaler partner asks you to slow training to extend joint inventory",
+    options: [
+      {
+        label: "Agree. Slow the training run. Preserve the partnership.",
+        sub: "Maintains relationship and joint compute pool. Slips your roadmap by ~6 weeks.",
+        tag: "CAUTIOUS",
+        deltas: { compute:+10, cash:0, board:-5, customer:-5, usg:+3 },
+        framework: "Class 5 — Resilience: absorb the shock together.",
+        log: { label:"Agreed to slow training", sub:"Joint compute pool preserved. Frontier roadmap slips ~6 weeks." }
+      },
+      {
+        label: "Refuse. Protect the training run. Burn through inventory faster.",
+        sub: "Protects the model release. Damages partner trust and your inventory math.",
+        tag: "AGGRESSIVE",
+        deltas: { compute:-10, cash:+5, board:+3, customer:+5, usg:-2 },
+        framework: "Class 1 — Single-source lock-in becomes single-point-of-failure.",
+        log: { label:"Protected the training run", sub:"Refused to slow. Partner is unhappy. Inventory burns faster." }
+      },
+      {
+        label: "Counter-propose: joint petition to Commerce for priority allocation",
+        sub: "Activates Class 8 policy tools. Slow but coalition-building.",
+        tag: "POLITICAL",
+        deltas: { compute:+3, cash:0, board:+2, customer:+2, usg:+10 },
+        framework: "Class 8 — DPA-style allocation: ask the government to be the rationer.",
+        log: { label:"Joint petition to Commerce", sub:"You and partner co-signed a request for DPA priority. USG now in the loop." }
+      },
+      {
+        label: "Pivot the cluster to inference. Pause new training entirely.",
+        sub: "Maximum revenue per GPU-hour. Frontier roadmap freezes.",
+        tag: "ADAPTIVE",
+        deltas: { compute:+15, cash:+10, board:-8, customer:+5, usg:0 },
+        framework: "Class 5 — Agility: re-tasking the asset to current demand.",
+        log: { label:"Pivoted to inference", sub:"Training frozen. Cluster reallocated to revenue-generating inference. Roadmap stalled." }
+      }
+    ]
+  },
+
+  /* ===== SCENE 3: DAY 21 ===== */
+  {
+    day: "Day 21",
+    date: "May 3, 2026 · 06:10 EST",
+    headline: "Spot market for H100 GPUs is now 18× list price. Grey-market brokers run the show.",
+    body: function(role){
+      return `
+        <p>Three smaller AI labs have already announced layoffs. A Series B startup you respect just paused its training run indefinitely. Hyperscalers are quietly de-prioritizing their non-anchor tenants.</p>
+        <p>An offer comes in: a sovereign wealth fund will fund a $4B emergency raise — but at last round's valuation, with a board seat, and with an explicit clause that 30% of compute is reserved for their portfolio.</p>
+        <p>Separately, your CTO has a plan: <em>cut model size by 40%, ship a smaller-better-distilled model, free up 60% of compute</em>. It works, technically. It looks like a retreat.</p>
+      `;
+    },
+    prompt: "Capital and compute are both scarce. Pick one bet.",
+    options: [
+      {
+        label: "Take the sovereign capital. Accept the strings.",
+        sub: "Buys 12+ months of runway. Permanent governance compromise.",
+        tag: "AGGRESSIVE",
+        deltas: { compute:+10, cash:+25, board:-10, customer:-3, usg:-8 },
+        framework: "Class 11 — A friend-shoring trade you can't reverse.",
+        log: { label:"Took sovereign capital", sub:"$4B in. Down round. Board seat ceded. Compute-share covenant signed." }
+      },
+      {
+        label: "Decline the raise. Greenlight the distilled model.",
+        sub: "Preserves equity. Forces a strategic narrative shift mid-crisis.",
+        tag: "ADAPTIVE",
+        deltas: { compute:+15, cash:-5, board:+3, customer:+8, usg:+3 },
+        framework: "Class 5 — Agility through demand-side flexibility.",
+        log: { label:"Greenlit distillation strategy", sub:"40% smaller model. Customers actually like it. Frontier crown deferred." }
+      },
+      {
+        label: "Quietly approach DoD: offer compute access in exchange for prioritization",
+        sub: "Government becomes a customer of last resort. National security alignment locks in.",
+        tag: "POLITICAL",
+        deltas: { compute:+5, cash:+8, board:-3, customer:-5, usg:+15 },
+        framework: "Class 8 — Buy America / national-interest procurement.",
+        log: { label:"DoD compute deal", sub:"Quietly signed up as a defense AI compute provider. National-interest aligned. Customers nervous." }
+      },
+      {
+        label: "Acquire the distressed Series B for their custom-silicon team",
+        sub: "Bet on architectural diversification. Distracting in a crisis.",
+        tag: "ADAPTIVE",
+        deltas: { compute:+5, cash:-15, board:+5, customer:+3, usg:+2 },
+        framework: "Class 11 — Vertical integration as friend-shoring substitute.",
+        log: { label:"Acquired the distressed startup", sub:"Bought their silicon team. Long-tail bet on AMD / custom ASIC stack." }
+      }
+    ]
+  },
+
+  /* ===== SCENE 4: DAY 45 ===== */
+  {
+    day: "Day 45",
+    date: "May 27, 2026 · 14:00 EST",
+    headline: "China escalates to a full naval cordon. TSMC fabs go to fab-protection protocol.",
+    body: function(role){
+      return `
+        <p>EUV lithography machines — $200M each, 40 of them in Taiwan — go into a controlled lockout state. ASML field engineers are evacuated. The fabs are not destroyed. They are simply, suddenly, inaccessible.</p>
+        <p>The White House activates the Defense Production Act for semiconductors. A priority allocation list is being drafted in real time. <strong>Defense > critical infrastructure > medical > automotive > AI labs > consumer.</strong> AI labs are below auto. You will be rationed.</p>
+        <p>You have one phone call you can make to push your position.</p>
+      `;
+    },
+    prompt: "Your one DPA call",
+    options: [
+      {
+        label: "Argue AI is critical infrastructure — get bumped up the list",
+        sub: "Aggressive lobbying. May succeed. Will burn political capital and create resentment.",
+        tag: "AGGRESSIVE",
+        deltas: { compute:+12, cash:0, board:+5, customer:+3, usg:-5 },
+        framework: "Class 8 — Re-classification as a policy lever.",
+        log: { label:"Lobbied AI = critical infra", sub:"Got bumped up the DPA priority list. Other industries furious." }
+      },
+      {
+        label: "Co-sign a coalition letter with Anthropic/OpenAI/xAI/Google for shared rationing",
+        sub: "Coalition-building. Slower but stickier. Sets industry precedent.",
+        tag: "POLITICAL",
+        deltas: { compute:+5, cash:0, board:+2, customer:+8, usg:+12 },
+        framework: "Class 8 — Coalition tools / G7-style alignment domestically.",
+        log: { label:"Coalition letter", sub:"Co-signed industry-wide DPA proposal. Shared rationing framework. Slower personal upside, durable industry posture." }
+      },
+      {
+        label: "Make the moral case: throttle frontier training, prioritize medical and defense",
+        sub: "Self-sacrificing. Wins long-term trust. Costs your roadmap badly.",
+        tag: "CAUTIOUS",
+        deltas: { compute:-10, cash:0, board:-8, customer:+15, usg:+18 },
+        framework: "Class 5 — Resilience through self-imposed constraint.",
+        log: { label:"Voluntary throttle", sub:"Publicly throttled your own frontier training. Customer trust soars. Roadmap collapses." }
+      },
+      {
+        label: "Stay silent. Quietly move workloads offshore to your Tokyo POP.",
+        sub: "Workaround play. Avoids political exposure. Risks accusations of evasion.",
+        tag: "ADAPTIVE",
+        deltas: { compute:+10, cash:-3, board:+3, customer:0, usg:-10 },
+        framework: "Class 11 — Friend-shoring under the table.",
+        log: { label:"Tokyo POP workaround", sub:"Quietly migrated training to Japan-based capacity. Workaround works. USG noticed." }
+      }
+    ]
+  },
+
+  /* ===== SCENE 5: DAY 60 ===== */
+  {
+    day: "Day 60",
+    date: "June 11, 2026 · 09:00 EST",
+    headline: "Samsung-Texas fab announces 18-month acceleration. Intel Foundry signals capacity availability.",
+    body: function(role){
+      return `
+        <p>The CHIPS Act becomes a war chest. Samsung-TX, Intel Ohio, and TSMC Arizona all get emergency executive support. The catch: qualifying a model on a new foundry is a 9–14 month engineering effort even when your team is good.</p>
+        <p>You are 60 days into a crisis with no announced end-date. Your investors want a structural answer to "what does this company look like in two years?" The frontier roadmap question — <em>do we even keep racing?</em> — is on the table.</p>
+      `;
+    },
+    prompt: "Your structural bet",
+    options: [
+      {
+        label: "All-in on Samsung-TX qualification. Multi-year engineering commitment.",
+        sub: "Friend-shoring done right. Slow. Expensive. Permanent risk reduction.",
+        tag: "ADAPTIVE",
+        deltas: { compute:0, cash:-15, board:+10, customer:+8, usg:+10 },
+        framework: "Class 11 — Friend-shoring as the structural answer.",
+        log: { label:"Samsung-TX qualification", sub:"Committed multi-year engineering effort to qualify Samsung-TX node. Real diversification." }
+      },
+      {
+        label: "Stay 100% on TSMC. Bet on a quick resolution and leadership concentration.",
+        sub: "Cheap short-run. Maximum exposure if the crisis lasts.",
+        tag: "AGGRESSIVE",
+        deltas: { compute:+5, cash:+8, board:-5, customer:-3, usg:-8 },
+        framework: "Class 1 — The Recipe for Failure: single-source dependency, doubled down.",
+        log: { label:"Stayed on TSMC", sub:"Doubled down on TSMC. No second source. Bet on swift resolution." }
+      },
+      {
+        label: "Pivot to a hybrid stack: NVIDIA + AMD + custom inference ASICs",
+        sub: "Architectural diversification. High engineering cost. Real long-run resilience.",
+        tag: "ADAPTIVE",
+        deltas: { compute:+8, cash:-12, board:+5, customer:+5, usg:+5 },
+        framework: "Class 5 — Resilience through architectural redundancy.",
+        log: { label:"Hybrid silicon stack", sub:"Committed to NVIDIA + AMD + ASIC stack. Engineering team triples." }
+      },
+      {
+        label: "Open-source your latest model weights — distribute the resilience",
+        sub: "Bet on ecosystem. Erodes commercial moat. Geopolitically unifying.",
+        tag: "POLITICAL",
+        deltas: { compute:0, cash:-8, board:-15, customer:+15, usg:+8 },
+        framework: "Class 11 — Friend-shoring at the algorithm layer.",
+        log: { label:"Open-sourced model weights", sub:"Released weights to allies. Commercial moat shrinks. Industry repositions." }
+      }
+    ]
+  },
+
+  /* ===== SCENE 6: DAY 90 ===== */
+  {
+    day: "Day 90",
+    date: "July 11, 2026 · 16:30 EST",
+    headline: "Provisional ceasefire announced. Customs inspections suspended. TSMC restart timeline: 60–120 days.",
+    body: function(role){
+      return `
+        <p>You survived the acute shock. The chain is not back. It will not be back at pre-crisis throughput for at least a year. The question on the table is not "did we make it" — it is <em>"what does the company look like now?"</em></p>
+        <p>The board has called a strategy review. You walk in with your scorecard. You have one last narrative to set: how do you frame what you just did?</p>
+      `;
+    },
+    prompt: "Your closing narrative to the board",
+    options: [
+      {
+        label: "We are a more resilient company than we were 90 days ago",
+        sub: "Stockpiles, second sources, USG relationships. The defensive posture.",
+        tag: "CAUTIOUS",
+        deltas: { board:+5, customer:+3, usg:+3 },
+        framework: "Class 5 — Resilience as the headline.",
+        log: { label:"Framed as resilience win", sub:"Closing narrative emphasized stockpiles and structural redundancy." }
+      },
+      {
+        label: "We out-adapted the field. Agility is our moat now.",
+        sub: "Distillation, pivots, fast moves. The offensive posture.",
+        tag: "ADAPTIVE",
+        deltas: { board:+5, customer:+5, usg:0 },
+        framework: "Class 5 — Agility as the moat.",
+        log: { label:"Framed as agility win", sub:"Closing narrative emphasized speed of adaptation and architectural pivots." }
+      },
+      {
+        label: "We are now strategically aligned with the United States government",
+        sub: "National-interest framing. Defense-adjacent identity.",
+        tag: "POLITICAL",
+        deltas: { board:+3, customer:-3, usg:+10 },
+        framework: "Class 8 — Sovereign alignment as strategic identity.",
+        log: { label:"Framed as USG alignment", sub:"Closing narrative repositioned the company as a national-interest entity." }
+      },
+      {
+        label: "We don't yet know what we are. We're going to take six months to find out.",
+        sub: "Honesty. Buys patience. Frustrates short-term holders.",
+        tag: "CAUTIOUS",
+        deltas: { board:-5, customer:+8, usg:+3 },
+        framework: "Class 1 — Resisting the pressure to over-narrate.",
+        log: { label:"Framed as deliberate ambiguity", sub:"Closing narrative refused easy framing. Bought time for a real strategy review." }
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   ENDINGS
+   ============================================================ */
+const ENDINGS = [
+  {
+    id:"friend-shored",
+    title:"The Friend-Shored Survivor",
+    quadrant:"QUADRANT 1 · HIGH AGILITY × HIGH RESILIENCE",
+    priority: 5,
+    triggers:s => STATE.tagCounts.adaptive >= 2 && s.compute >= 72 && s.customer >= 72,
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.5">
+        <line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="160" x2="800" y2="160"/><line x1="0" y1="240" x2="800" y2="240"/>
+        <line x1="200" y1="0" x2="200" y2="320"/><line x1="400" y1="0" x2="400" y2="320"/><line x1="600" y1="0" x2="600" y2="320"/>
+      </g>
+      <circle cx="400" cy="160" r="100" fill="none" stroke="#d4a949" stroke-width="0.5" opacity="0.3"/>
+      <circle cx="400" cy="160" r="140" fill="none" stroke="#d4a949" stroke-width="0.5" opacity="0.18"/>
+      <circle cx="400" cy="160" r="180" fill="none" stroke="#d4a949" stroke-width="0.5" opacity="0.1"/>
+      <g stroke="#10b981" stroke-width="1" opacity="0.55">
+        <line x1="400" y1="160" x2="120" y2="80"/><line x1="400" y1="160" x2="680" y2="80"/>
+        <line x1="400" y1="160" x2="120" y2="240"/><line x1="400" y1="160" x2="680" y2="240"/>
+        <line x1="400" y1="160" x2="280" y2="50"/><line x1="400" y1="160" x2="520" y2="50"/>
+        <line x1="400" y1="160" x2="280" y2="270"/><line x1="400" y1="160" x2="520" y2="270"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" letter-spacing="1.5">
+        <g transform="translate(120,80)"><circle r="14" fill="none" stroke="#10b981" stroke-width="0.8" opacity="0.4"/><circle r="8" fill="#10b981"/><text y="-22" text-anchor="middle" fill="#9aa5b8" font-size="9">TSMC-AZ</text></g>
+        <g transform="translate(680,80)"><circle r="14" fill="none" stroke="#10b981" stroke-width="0.8" opacity="0.4"/><circle r="8" fill="#10b981"/><text y="-22" text-anchor="middle" fill="#9aa5b8" font-size="9">SAMSUNG-TX</text></g>
+        <g transform="translate(280,50)"><circle r="6" fill="#10b981"/><text y="-12" text-anchor="middle" fill="#9aa5b8" font-size="8">INTEL-OH</text></g>
+        <g transform="translate(520,50)"><circle r="6" fill="#10b981"/><text y="-12" text-anchor="middle" fill="#9aa5b8" font-size="8">KUMAMOTO</text></g>
+        <g transform="translate(120,240)"><circle r="14" fill="none" stroke="#10b981" stroke-width="0.8" opacity="0.4"/><circle r="8" fill="#10b981"/><text y="28" text-anchor="middle" fill="#9aa5b8" font-size="9">INDIA ATMP</text></g>
+        <g transform="translate(680,240)"><circle r="14" fill="none" stroke="#10b981" stroke-width="0.8" opacity="0.4"/><circle r="8" fill="#10b981"/><text y="28" text-anchor="middle" fill="#9aa5b8" font-size="9">MAGDEBURG</text></g>
+        <g transform="translate(280,270)"><circle r="6" fill="#10b981"/><text y="20" text-anchor="middle" fill="#9aa5b8" font-size="8">VIETNAM</text></g>
+        <g transform="translate(520,270)"><circle r="6" fill="#10b981"/><text y="20" text-anchor="middle" fill="#9aa5b8" font-size="8">G7 ALLIES</text></g>
+      </g>
+      <circle cx="400" cy="160" r="60" fill="#d4a949" opacity="0.08"/>
+      <circle cx="400" cy="160" r="38" fill="#d4a949" opacity="0.18"/>
+      <circle cx="400" cy="160" r="22" fill="#d4a949" opacity="0.4"/>
+      <circle cx="400" cy="160" r="11" fill="#d4a949"/>
+      <text x="400" y="200" text-anchor="middle" fill="#d4a949" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="2">YOUR LAB</text>
+      <text x="20" y="22" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// SUPPLY GRAPH · POST-CRISIS</text>
+      <text x="780" y="308" text-anchor="end" fill="#10b981" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">RESILIENCE: HIGH</text>
+    </svg>`,
+    narrative:`
+      <p>You walked into the crisis with conviction and out of it with structure. The board memo writes itself: every choice over 90 days converted a Taiwan-only liability into a multi-node operation backed by a coalition of allies, regulators, and customers who now believe you understand the world they live in.</p>
+      <p>The lab is smaller in capability than it would have been on the pre-crisis roadmap. It is larger in <strong>strategic surface area</strong>. You are no longer a single-point-of-failure customer for a single-point-of-failure foundry. That asymmetry compounds.</p>
+      <p>You did the boring expensive things in advance. You activated the policy lever before the market did. You sequenced resilience and agility in the right order. This is what Fagan's Class 5 lecture looks like in production.</p>
+    `,
+    debrief:`
+      <p>This ending corresponds to <b>Scenario 1 — Scramble & Diversify</b> on the NVIDIA matrix and the upper-right quadrant of the xAI 2×2. It is the only ending where the company emerges with a stronger structural position than it had pre-crisis.</p>
+      <p>Critically, it required you to spend cash, accept slower roadmap velocity, and absorb short-term board friction. <em>Resilience is never free.</em> The case for paying the premium has to be made before the crisis, not during it.</p>
+    `,
+    questions:[
+      "<b>Why couldn't the lab have made these same investments in peacetime?</b> What governance failure prevents companies from buying resilience before they need it?",
+      "<b>Who paid for this resilience?</b> Trace the costs across customers, employees, and the broader market. Is this distribution acceptable?",
+      "<b>If you were the US government, would you reward this lab with prioritized DPA allocation?</b> Does behaving well during a crisis create policy obligations?"
+    ],
+    frameworks:["Class 2: Systems Thinking","Class 5: Resilience & Agility","Class 8: Policy Tools","Class 11: Friend-Shoring"]
+  },
+  {
+    id:"dod-captive",
+    title:"The DoD Captive",
+    quadrant:"QUADRANT 2 · HIGH USG × ERODED COMMERCIAL TRUST",
+    priority: 7,
+    triggers:s => STATE.tagCounts.political >= 3 && s.usg >= 70,
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.4">
+        <line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="240" x2="800" y2="240"/>
+      </g>
+      <g transform="translate(400,42)" font-family="JetBrains Mono,monospace">
+        <text text-anchor="middle" y="-12" fill="#f59e0b" font-size="10" letter-spacing="2" font-weight="600">// PENTAGON · DoD</text>
+        <polygon points="0,-2 14,8 9,24 -9,24 -14,8" fill="#f59e0b"/>
+      </g>
+      <line x1="400" y1="72" x2="400" y2="128" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <polygon points="400,134 394,122 406,122" fill="#f59e0b"/>
+      <polygon points="400,140 540,212 488,294 312,294 260,212" fill="#f59e0b" fill-opacity="0.04" stroke="#f59e0b" stroke-width="2"/>
+      <g stroke="#f59e0b" stroke-width="2" fill="none">
+        <path d="M 245,205 L 245,192 L 258,192"/>
+        <path d="M 555,205 L 555,192 L 542,192"/>
+        <path d="M 305,303 L 320,303"/>
+        <path d="M 495,303 L 480,303"/>
+      </g>
+      <g transform="translate(400,222)" font-family="JetBrains Mono,monospace">
+        <rect x="-32" y="-24" width="64" height="48" fill="#d4a949" opacity="0.12" stroke="#d4a949" stroke-width="1.5"/>
+        <rect x="-18" y="-12" width="36" height="24" fill="#d4a949"/>
+        <g stroke="#d4a949" stroke-width="1.5">
+          <line x1="-32" y1="-15" x2="-40" y2="-15"/><line x1="-32" y1="-5" x2="-40" y2="-5"/>
+          <line x1="-32" y1="5" x2="-40" y2="5"/><line x1="-32" y1="15" x2="-40" y2="15"/>
+          <line x1="32" y1="-15" x2="40" y2="-15"/><line x1="32" y1="-5" x2="40" y2="-5"/>
+          <line x1="32" y1="5" x2="40" y2="5"/><line x1="32" y1="15" x2="40" y2="15"/>
+        </g>
+        <text y="44" text-anchor="middle" fill="#d4a949" font-size="9" letter-spacing="2" font-weight="600">YOUR LAB</text>
+      </g>
+      <g transform="translate(400,168)" font-family="JetBrains Mono,monospace">
+        <rect x="-100" y="-13" width="200" height="22" fill="#ef3f3f"/>
+        <text y="3" text-anchor="middle" fill="#fff" font-size="10" letter-spacing="3" font-weight="700">// IL5 CLASSIFIED //</text>
+      </g>
+      <text x="20" y="22" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// CONTAINMENT FRAME · NATIONAL INTEREST</text>
+      <text x="780" y="308" text-anchor="end" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">USG STANDING: HIGH</text>
+    </svg>`,
+    narrative:`
+      <p>You are alive. You are also no longer the company you started as. The throughline of every decision was alignment with Washington — and Washington noticed. You have a DoD anchor contract, a seat on a multi-agency AI advisory board, and a quiet understanding with the BIS that your roadmap will not surprise them.</p>
+      <p>This bought you compute prioritization at exactly the moments it mattered. It cost you the consumer narrative. Researchers who joined to build a frontier lab are now reading IL5 classification documents. Two senior people have already left.</p>
+      <p>The <em>commercial</em> AI race is now happening somewhere else, with someone else. You have become a national-interest entity. There are worse outcomes. There are also outcomes you can no longer reach from here.</p>
+    `,
+    debrief:`
+      <p>This corresponds to a deliberate slide along the xAI matrix toward "national-security captive." It is rational under acute scarcity and structurally hard to reverse.</p>
+      <p>Once a company embeds itself inside the DPA priority architecture and signs IL5-level contracts, the cost of pivoting back to a pure commercial posture is enormous. <strong>The Day 1 phone call to the White House looked free. It wasn't.</strong></p>
+    `,
+    questions:[
+      "<b>At what point did the pivot to government become irreversible?</b> Identify the specific decision and the specific framework Fagan would use to flag it.",
+      "<b>Is this outcome bad?</b> National security alignment is a legitimate strategic posture. What's the case for it being the optimal play under prolonged crisis?",
+      "<b>How would you structure the company differently if you knew this was the destination?</b> Governance, compensation, hiring."
+    ],
+    frameworks:["Class 8: Policy Tools","Class 4: Allocation Mandates","Class 11: Friend-Shoring (national variant)"]
+  },
+  {
+    id:"distillation-maverick",
+    title:"The Distillation Maverick",
+    quadrant:"QUADRANT 3 · DEEP DIVERSIFIER · NO AGGRESSION",
+    priority: 6,
+    triggers:s => STATE.tagCounts.adaptive >= 3 && STATE.tagCounts.aggressive === 0 && s.customer >= 80,
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="funnelGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d4a949" stop-opacity="0.02"/>
+          <stop offset="100%" stop-color="#d4a949" stop-opacity="0.25"/>
+        </linearGradient>
+      </defs>
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.4">
+        <line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="240" x2="800" y2="240"/>
+      </g>
+      <g fill="#5b6478" opacity="0.7">
+        <circle cx="170" cy="55" r="3"/><circle cx="220" cy="80" r="4"/><circle cx="265" cy="48" r="3"/>
+        <circle cx="320" cy="72" r="4"/><circle cx="380" cy="55" r="3"/><circle cx="430" cy="48" r="4"/>
+        <circle cx="490" cy="65" r="3"/><circle cx="540" cy="80" r="4"/><circle cx="590" cy="55" r="3"/>
+        <circle cx="630" cy="75" r="4"/><circle cx="148" cy="78" r="3"/><circle cx="660" cy="50" r="3"/>
+      </g>
+      <text x="400" y="32" text-anchor="middle" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="2">RAW COMPUTE · DIFFUSE · SCARCE</text>
+      <path d="M 140,100 L 660,100 L 410,250 L 390,250 Z" fill="url(#funnelGrad)" stroke="#d4a949" stroke-width="1.2" stroke-opacity="0.55"/>
+      <g stroke="#d4a949" stroke-width="0.7" opacity="0.5">
+        <line x1="170" y1="55" x2="385" y2="245"/><line x1="220" y1="80" x2="392" y2="248"/>
+        <line x1="265" y1="48" x2="395" y2="245"/><line x1="320" y1="72" x2="398" y2="248"/>
+        <line x1="380" y1="55" x2="400" y2="248"/><line x1="430" y1="48" x2="402" y2="248"/>
+        <line x1="490" y1="65" x2="405" y2="248"/><line x1="540" y1="80" x2="408" y2="248"/>
+        <line x1="590" y1="55" x2="411" y2="245"/><line x1="630" y1="75" x2="414" y2="248"/>
+      </g>
+      <circle cx="400" cy="278" r="40" fill="#d4a949" opacity="0.06"/>
+      <circle cx="400" cy="278" r="28" fill="#d4a949" opacity="0.18"/>
+      <circle cx="400" cy="278" r="18" fill="#d4a949" opacity="0.4"/>
+      <circle cx="400" cy="278" r="10" fill="#d4a949"/>
+      <text x="400" y="232" text-anchor="middle" fill="#d4a949" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="2" font-weight="600">DISTILLED MODEL</text>
+      <text x="20" y="22" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// 40% SMALLER · 100% USEFUL</text>
+      <text x="780" y="308" text-anchor="end" fill="#d4a949" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">AGILITY: HIGH</text>
+    </svg>`,
+    narrative:`
+      <p>You stopped racing for the frontier and started racing for usefulness. The decision to ship a 40%-smaller distilled model in the middle of the crisis looked like a retreat in week six and like a masterstroke by week twelve. Customers who had been priced out of frontier inference suddenly had a tier they could afford. Revenue went <em>up</em> during the crisis.</p>
+      <p>You did not win the compute war. You did not need to. You demonstrated, in the worst possible operating environment, that the company can ship something that matters with the resources it actually has. Investors will argue about whether this is a permanent identity shift or a temporary detour. You are not in a hurry to answer them.</p>
+    `,
+    debrief:`
+      <p>This is the agility-first ending — the OneBlood lesson from Class 5 applied to AI compute. <em>Knowing your demand-side flexibility before the crisis</em> is what made the pivot possible. Companies without an internal distillation roadmap could not execute this move in 60 days.</p>
+      <p>The cost was the frontier crown. For a lab whose investors signed up to fund AGI, that's not a small cost.</p>
+    `,
+    questions:[
+      "<b>Is 'agility' a sustainable strategic identity?</b> Or is it a tactical capability that needs a strategy on top of it?",
+      "<b>What would have prevented this pivot?</b> Identify the specific organizational structures that make distillation hard to greenlight at a frontier lab.",
+      "<b>Apply Fagan's Class 5 framing:</b> if this lab now has high agility and modest resilience, where does it sit on the 2×2 — and what's the next risk?"
+    ],
+    frameworks:["Class 5: Agility","Class 2: Demand-side feedback","Class 11: Architectural diversification"]
+  },
+  {
+    id:"acquired",
+    title:"Acquired",
+    quadrant:"QUADRANT 4 · LOW CASH × LOW STRATEGIC OPTIONALITY",
+    priority: 8,
+    triggers:s => s.cash < 60 && (s.board < 60 || s.customer < 60),
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.4">
+        <line x1="0" y1="160" x2="800" y2="160"/>
+      </g>
+      <g transform="translate(180,160)" font-family="JetBrains Mono,monospace">
+        <circle r="44" fill="none" stroke="#5b6478" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <circle r="32" fill="#3b82f6" opacity="0.18"/>
+        <circle r="20" fill="#3b82f6" opacity="0.45"/>
+        <circle r="10" fill="#3b82f6"/>
+        <text y="68" text-anchor="middle" fill="#9aa5b8" font-size="9" letter-spacing="2">YOUR LAB</text>
+        <text y="82" text-anchor="middle" fill="#5b6478" font-size="8" letter-spacing="1.5">(WHOLLY OWNED)</text>
+      </g>
+      <g stroke="#3b82f6" stroke-width="2" opacity="0.85" fill="none">
+        <line x1="240" y1="160" x2="445" y2="160" stroke-dasharray="6,5"/>
+      </g>
+      <polygon points="455,160 442,153 442,167" fill="#3b82f6"/>
+      <text x="345" y="146" text-anchor="middle" fill="#3b82f6" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="3" font-weight="600">ABSORBED</text>
+      <text x="345" y="178" text-anchor="middle" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="8" letter-spacing="1.5">DAY 75 · ALL-STOCK</text>
+      <g transform="translate(595,160)" font-family="JetBrains Mono,monospace">
+        <circle r="125" fill="#3b82f6" opacity="0.04"/>
+        <circle r="100" fill="#3b82f6" opacity="0.08"/>
+        <circle r="78" fill="#3b82f6" opacity="0.16"/>
+        <circle r="55" fill="#3b82f6" opacity="0.32"/>
+        <circle r="32" fill="#3b82f6" opacity="0.65"/>
+        <circle r="14" fill="#3b82f6"/>
+        <text y="148" text-anchor="middle" fill="#3b82f6" font-size="10" letter-spacing="2" font-weight="600">HYPERSCALER</text>
+      </g>
+      <text x="20" y="22" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// CONSOLIDATION EVENT · CAPITAL EXHAUSTED</text>
+      <text x="780" y="308" text-anchor="end" fill="#ef3f3f" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">CASH RUNWAY: 0</text>
+    </svg>`,
+    narrative:`
+      <p>The capital markets did not reward principled stands. The down round you took on Day 21 was the right call given what you knew — and the wrong call given what came next. By Day 75, the question wasn't whether to sell, it was who to sell to and on what terms.</p>
+      <p>You are now a wholly-owned subsidiary of a hyperscaler. Your model survives. Your brand survives. Your company doesn't, in any meaningful operational sense. The most valuable thing you built — a culture and a research direction — gets absorbed into a different P&L.</p>
+      <p>The MLD-605 lesson here is brutal and simple: <strong>cash is the substrate of strategic optionality.</strong> Every choice you made was rational in isolation. The portfolio of choices ran you out of room.</p>
+    `,
+    debrief:`
+      <p>This is what Fagan's Class 11 cost-benefit test looks like when the bill comes due. Friend-shoring, qualification, redundancy, and policy engagement all cost cash. Refusing to spend cash is also a choice.</p>
+      <p>Note how few obviously bad decisions it took to reach this ending. Most of these were defensible at the moment they were made. The mistake was the sequence, not the individual moves.</p>
+    `,
+    questions:[
+      "<b>At which decision point did the acquisition become inevitable?</b> Make a specific case using the decision log.",
+      "<b>If you were the acquiring hyperscaler, what would you pay for this lab?</b> How does the answer change Fagan's incentive analysis?",
+      "<b>Is acquisition always failure?</b> Or is it a legitimate exit under prolonged crisis — the AI-lab equivalent of consolidation in a maturing industry?"
+    ],
+    frameworks:["Class 1: Recipe for Failure","Class 11: Cost-Benefit","Class 8: Allocation Mandates (when you're not on the list)"]
+  },
+  {
+    id:"frozen",
+    title:"The Frozen Lab",
+    quadrant:"QUADRANT · INDECISION",
+    priority: 7,
+    triggers:s => STATE.tagCounts.cautious >= 3 && (s.board < 65 || s.customer < 65),
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="iceGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#222a39" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="800" height="320" fill="url(#iceGrid)" opacity="0.4"/>
+      <g fill="#5b6478" opacity="0.35">
+        <circle cx="120" cy="80" r="6"/><circle cx="680" cy="80" r="6"/>
+        <circle cx="120" cy="240" r="6"/><circle cx="680" cy="240" r="6"/>
+        <circle cx="200" cy="160" r="5"/><circle cx="600" cy="160" r="5"/>
+        <circle cx="280" cy="60" r="4"/><circle cx="520" cy="60" r="4"/>
+        <circle cx="280" cy="260" r="4"/><circle cx="520" cy="260" r="4"/>
+      </g>
+      <g stroke="#5b6478" stroke-width="0.5" opacity="0.3" stroke-dasharray="2,4">
+        <line x1="120" y1="80" x2="400" y2="160"/><line x1="680" y1="80" x2="400" y2="160"/>
+        <line x1="120" y1="240" x2="400" y2="160"/><line x1="680" y1="240" x2="400" y2="160"/>
+        <line x1="200" y1="160" x2="400" y2="160"/><line x1="600" y1="160" x2="400" y2="160"/>
+      </g>
+      <g stroke="#9aa5b8" stroke-width="0.5" opacity="0.25">
+        <line x1="320" y1="80" x2="480" y2="240"/><line x1="480" y1="80" x2="320" y2="240"/>
+        <line x1="280" y1="160" x2="520" y2="160"/><line x1="400" y1="60" x2="400" y2="260"/>
+      </g>
+      <g transform="translate(400,160)" font-family="JetBrains Mono,monospace">
+        <circle r="62" fill="#0a0d12" stroke="#9aa5b8" stroke-width="1" opacity="0.7"/>
+        <circle r="62" fill="none" stroke="#9aa5b8" stroke-width="0.5" opacity="0.4" stroke-dasharray="3,3"/>
+        <line x1="-78" y1="-22" x2="-22" y2="-22" stroke="#9aa5b8" stroke-width="2"/>
+        <polygon points="-82,-22 -70,-28 -70,-16" fill="#9aa5b8"/>
+        <line x1="22" y1="22" x2="78" y2="22" stroke="#9aa5b8" stroke-width="2"/>
+        <polygon points="82,22 70,16 70,28" fill="#9aa5b8"/>
+        <rect x="-13" y="-14" width="9" height="28" fill="#9aa5b8"/>
+        <rect x="4" y="-14" width="9" height="28" fill="#9aa5b8"/>
+      </g>
+      <text x="400" y="295" text-anchor="middle" fill="#9aa5b8" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="3" font-weight="600">// MOMENTUM LOST</text>
+      <text x="20" y="22" fill="#5b6478" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// INSTITUTIONAL PARALYSIS · DAY 90</text>
+      <text x="780" y="22" text-anchor="end" fill="#9aa5b8" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">DECISIVENESS: 0</text>
+    </svg>`,
+    narrative:`
+      <p>You did not over-commit in any direction. You also did not commit in any direction. Each decision, taken on its own, looked prudent. Stitched together, the pattern reads as institutional paralysis. The board sees it. The customers see it. The talent sees it.</p>
+      <p>Three of your top researchers have given notice in the last week. Two went to a competitor. One went to the federal government. You have inventory. You have cash. You have a roadmap. You no longer have momentum.</p>
+      <p><em>Caution under crisis is a strategy. So is action. Oscillating between them is neither.</em></p>
+    `,
+    debrief:`
+      <p>This is the failure mode Class 2's reinforcing-loop diagnosis would flag immediately: signal noise reduces decision quality, which reduces signal credibility, which increases noise. The <strong>balancing loop</strong> never activated because no decisive policy or organizational stance was taken.</p>
+      <p>The path out is not a single bold move. It's a credible, narrated, sequenced commitment to <em>one</em> of the strategic postures the simulation laid out — and then living with the costs.</p>
+    `,
+    questions:[
+      "<b>What would you do at Day 95 to break the freeze?</b> Be specific. Not 'commit to a direction' — name the direction.",
+      "<b>How does this ending differ from 'cautious resilience'?</b> Why is one a posture and the other a paralysis?",
+      "<b>Apply Class 2:</b> diagnose the feedback loops that produced this ending. Where would you have intervened?"
+    ],
+    frameworks:["Class 1: Recipe for Failure","Class 2: Feedback Loops","Class 5: Resilience vs. Agility"]
+  },
+  {
+    id:"kinetic-escalation",
+    title:"Kinetic Escalation",
+    quadrant:"BEYOND THE MATRIX · SCENARIO RUPTURE",
+    priority: 10,
+    triggers:s => STATE.tagCounts.aggressive >= 3 && s.usg < 55,
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ke-flash" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ef3f3f" stop-opacity="0.7"/>
+          <stop offset="40%" stop-color="#ef3f3f" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#ef3f3f" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.4">
+        <line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="240" x2="800" y2="240"/>
+        <line x1="200" y1="0" x2="200" y2="320"/><line x1="600" y1="0" x2="600" y2="320"/>
+      </g>
+      <!-- shattered globe arcs -->
+      <g fill="none" stroke="#ef3f3f" stroke-width="1.2" opacity="0.7">
+        <path d="M 220,160 Q 320,60 400,90"/>
+        <path d="M 580,160 Q 480,60 410,90"/>
+        <path d="M 220,160 Q 320,260 400,232"/>
+        <path d="M 580,160 Q 480,260 410,232"/>
+      </g>
+      <g stroke="#ef3f3f" stroke-width="0.8" opacity="0.4" stroke-dasharray="4,5">
+        <ellipse cx="400" cy="160" rx="180" ry="60"/>
+        <ellipse cx="400" cy="160" rx="180" ry="120"/>
+      </g>
+      <!-- rupture lines -->
+      <g stroke="#ef3f3f" stroke-width="2" opacity="0.85">
+        <line x1="400" y1="60" x2="400" y2="260"/>
+        <line x1="240" y1="100" x2="560" y2="220"/>
+        <line x1="560" y1="100" x2="240" y2="220"/>
+      </g>
+      <!-- secondary fracture lines -->
+      <g stroke="#ef3f3f" stroke-width="1" opacity="0.5">
+        <line x1="320" y1="80" x2="380" y2="160"/>
+        <line x1="480" y1="80" x2="420" y2="160"/>
+        <line x1="320" y1="240" x2="380" y2="160"/>
+        <line x1="480" y1="240" x2="420" y2="160"/>
+      </g>
+      <!-- central flashpoint -->
+      <circle cx="400" cy="160" r="120" fill="url(#ke-flash)"/>
+      <circle cx="400" cy="160" r="55" fill="none" stroke="#ef3f3f" stroke-width="1" opacity="0.6">
+        <animate attributeName="r" values="20;65;20" dur="2.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.8;0;0.8" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="400" cy="160" r="22" fill="#ef3f3f" opacity="0.45"/>
+      <circle cx="400" cy="160" r="11" fill="#ef3f3f"/>
+      <!-- destroyed nodes -->
+      <g font-family="JetBrains Mono,monospace">
+        <g transform="translate(400,160)">
+          <text y="-92" text-anchor="middle" fill="#ef3f3f" font-size="11" letter-spacing="3" font-weight="700">FLASHPOINT</text>
+          <text y="-78" text-anchor="middle" fill="#ef3f3f" font-size="9" letter-spacing="2" font-weight="600">// TSMC FAB DESTROYED</text>
+          <text y="100" text-anchor="middle" fill="#ef3f3f" font-size="9" letter-spacing="2" font-weight="600">// CARRIERS ENGAGED</text>
+        </g>
+        <!-- offline node markers around the perimeter -->
+        <g fill="#ef3f3f" opacity="0.6">
+          <g transform="translate(140,90)"><line x1="-6" y1="-6" x2="6" y2="6" stroke="#ef3f3f" stroke-width="2"/><line x1="6" y1="-6" x2="-6" y2="6" stroke="#ef3f3f" stroke-width="2"/></g>
+          <g transform="translate(140,230)"><line x1="-6" y1="-6" x2="6" y2="6" stroke="#ef3f3f" stroke-width="2"/><line x1="6" y1="-6" x2="-6" y2="6" stroke="#ef3f3f" stroke-width="2"/></g>
+          <g transform="translate(660,90)"><line x1="-6" y1="-6" x2="6" y2="6" stroke="#ef3f3f" stroke-width="2"/><line x1="6" y1="-6" x2="-6" y2="6" stroke="#ef3f3f" stroke-width="2"/></g>
+          <g transform="translate(660,230)"><line x1="-6" y1="-6" x2="6" y2="6" stroke="#ef3f3f" stroke-width="2"/><line x1="6" y1="-6" x2="-6" y2="6" stroke="#ef3f3f" stroke-width="2"/></g>
+        </g>
+      </g>
+      <text x="20" y="22" fill="#ef3f3f" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5" font-weight="700">// DEFCON ACTIVATED · SUPPLY CHAIN INDETERMINATE</text>
+      <text x="780" y="308" text-anchor="end" fill="#ef3f3f" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5" font-weight="700">RECOVERY: 10+ YRS</text>
+    </svg>`,
+    narrative:`
+      <p>The crisis didn't de-escalate. It went the other way. Sixteen days into your fourth aggressive move, satellite imagery confirms what the markets had already priced in: TSMC Hsinchu is destroyed. Not damaged — destroyed. Two EUV machines vaporized in the first hour. The rest scattered as targeted infrastructure denial.</p>
+      <p>The Seventh Fleet is engaged. Allied carriers are on station off Okinawa. NATO Article-style consultations have been invoked through the Five Eyes channel. The semiconductor supply chain is no longer the lead story; it's a footnote in something much larger that you helped accelerate by pushing every confrontational lever you had access to.</p>
+      <p>Your company exists on paper. Compute is gone. Cash is bleeding. Talent is gone. The frontier-AI race has been displaced by the question of <em>whose AI gets rebuilt first, ten years from now, in whose fab.</em> This is the only ending where what you did mattered for more than your shareholders. It mattered for everyone.</p>
+    `,
+    debrief:`
+      <p>Kinetic Escalation is the simulation's only ending in which the player's choices materially contributed to global conflict, not just to company failure. It triggers when aggression compounds with weak USG standing and depleted compute — the worst possible signal a frontier lab can send to a coalition trying to keep an industry coherent under pressure.</p>
+      <p>The MLD-605 lesson here lives outside the standard 2×2: <strong>private-sector decisions in a critical-infrastructure industry are not private decisions during a geopolitical shock.</strong> Every aggressive lobbying play, every hoarding move, every refusal to coordinate compounded the same way Class 2's reinforcing loop predicts — until the loop swallowed the entire industry, and then the geopolitical system around it.</p>
+      <p>This is the ending that exists to make a single point: the cost of behaving as if a frontier AI lab is a normal commercial actor during this kind of shock is borne by people who don't work at the lab.</p>
+    `,
+    questions:[
+      "<b>At which choice in the decision log did the path to Kinetic Escalation become unavoidable?</b> Be specific. Identify the day, the move, and what the alternative would have produced.",
+      "<b>Who else needed to behave differently to avoid this ending?</b> The lab is one node. Map the others — hyperscaler partners, USG, allied governments, peer labs.",
+      "<b>If you were a regulator drafting policy after this outcome, what intervention would you propose to make this ending impossible to reach in the next crisis?</b> Pull from Class 8's six policy tools."
+    ],
+    frameworks:["Class 1: Recipe for Failure","Class 2: Reinforcing Loops (terminal)","Class 5: Resilience (forfeited)","Class 8: Policy Tools (rejected)","Class 11: Friend-shoring (the cost of refusing it)"]
+  },
+  {
+    id:"rupture",
+    title:"Catastrophic Rupture",
+    quadrant:"QUADRANT 4 · LOW ADAPTABILITY × ARMED CONFLICT",
+    priority: 9,
+    triggers:s => s.compute < 60 || (s.compute < 70 && s.usg < 55 && s.cash < 65),
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.4">
+        <line x1="0" y1="160" x2="800" y2="160"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace">
+        <g transform="translate(110,160)">
+          <circle r="22" fill="none" stroke="#9aa5b8" stroke-width="1.5"/>
+          <circle r="6" fill="#9aa5b8"/>
+          <text y="46" text-anchor="middle" fill="#5b6478" font-size="8" letter-spacing="1.5">RAW MATL</text>
+        </g>
+        <line x1="132" y1="160" x2="218" y2="160" stroke="#9aa5b8" stroke-width="1.2"/>
+        <g transform="translate(240,160)">
+          <circle r="22" fill="none" stroke="#9aa5b8" stroke-width="1.5"/>
+          <circle r="6" fill="#9aa5b8"/>
+          <text y="46" text-anchor="middle" fill="#5b6478" font-size="8" letter-spacing="1.5">EQUIP · ASML</text>
+        </g>
+        <line x1="262" y1="160" x2="345" y2="160" stroke="#9aa5b8" stroke-width="1.2"/>
+        <g transform="translate(400,160)">
+          <g stroke="#ef3f3f" stroke-width="2" opacity="0.85">
+            <line x1="-32" y1="-32" x2="-58" y2="-58"/><line x1="32" y1="-32" x2="58" y2="-58"/>
+            <line x1="-32" y1="32" x2="-58" y2="58"/><line x1="32" y1="32" x2="58" y2="58"/>
+            <line x1="0" y1="-42" x2="0" y2="-72"/><line x1="0" y1="42" x2="0" y2="72"/>
+            <line x1="-44" y1="0" x2="-72" y2="0"/><line x1="44" y1="0" x2="72" y2="0"/>
+          </g>
+          <g fill="#ef3f3f" opacity="0.6">
+            <circle cx="-48" cy="-48" r="2.5"/><circle cx="48" cy="-48" r="2.5"/>
+            <circle cx="-48" cy="48" r="2.5"/><circle cx="48" cy="48" r="2.5"/>
+            <circle cx="0" cy="-58" r="2.5"/><circle cx="0" cy="58" r="2.5"/>
+          </g>
+          <path d="M -22,-14 L -8,0 L -22,14 M 22,-14 L 8,0 L 22,14" stroke="#ef3f3f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <text y="-78" text-anchor="middle" fill="#ef3f3f" font-size="11" letter-spacing="2" font-weight="700">TSMC TAIWAN</text>
+          <text y="98" text-anchor="middle" fill="#ef3f3f" font-size="9" letter-spacing="2" font-weight="600">// FAB OFFLINE</text>
+        </g>
+        <line x1="478" y1="160" x2="552" y2="160" stroke="#5b6478" stroke-width="1" stroke-dasharray="3,5" opacity="0.5"/>
+        <g transform="translate(575,160)" opacity="0.35">
+          <circle r="22" fill="none" stroke="#9aa5b8" stroke-width="1.5"/>
+          <circle r="6" fill="#9aa5b8"/>
+          <text y="46" text-anchor="middle" fill="#5b6478" font-size="8" letter-spacing="1.5">PACKAGING</text>
+        </g>
+        <line x1="597" y1="160" x2="673" y2="160" stroke="#5b6478" stroke-width="1" stroke-dasharray="3,5" opacity="0.5"/>
+        <g transform="translate(695,160)" opacity="0.35">
+          <circle r="22" fill="none" stroke="#9aa5b8" stroke-width="1.5"/>
+          <circle r="6" fill="#9aa5b8"/>
+          <text y="46" text-anchor="middle" fill="#5b6478" font-size="8" letter-spacing="1.5">YOUR LAB</text>
+        </g>
+      </g>
+      <text x="20" y="22" fill="#ef3f3f" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// CHAIN INTEGRITY · CRITICAL FAILURE</text>
+      <text x="780" y="308" text-anchor="end" fill="#ef3f3f" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">RECOVERY: 5+ YRS</text>
+    </svg>`,
+    narrative:`
+      <p>Compute ran out. Cash ran out. Goodwill ran out. The model serving infrastructure is operating at a fraction of its prior capacity. Customers are migrating. Competitors are recruiting your team. The board is asking you, in a voice you have not heard before, what your plan for the next 30 days is.</p>
+      <p>This is the worst quadrant of Fagan's matrix. Recovery, if it comes, is measured in years and in restructured equity tables. The company that emerges will share a name with the one you started, and very little else.</p>
+      <p>The simulation's most important lesson lives here: <em>you cannot compress the timeline of resilience under crisis.</em> It is built years in advance, or it is not built at all.</p>
+    `,
+    debrief:`
+      <p>This is "Catastrophic Rupture" — Quadrant 4 in the NVIDIA scenario matrix and "Existential" in the xAI 2×2. Recovery: 5+ years. Most companies in this quadrant don't recover; they get reorganized.</p>
+      <p>The single most useful debrief move here is to retrace the decision log and identify which two choices, if reversed, would have moved you out of this quadrant. There are almost always exactly two.</p>
+    `,
+    questions:[
+      "<b>Which two choices in the decision log were the load-bearing mistakes?</b> Be specific. Name the day and the decision.",
+      "<b>Would a more resilient company have made those choices anyway?</b> What does that tell you about the limits of strategy under acute geopolitical shock?",
+      "<b>If you were a regulator watching this outcome, what policy intervention would you propose?</b> Pull from Class 8's six policy tools."
+    ],
+    frameworks:["Class 1: Recipe for Failure","Class 2: Reinforcing Loops","Class 5: Resilience","Class 8: Allocation Mandates","Class 11: Friend-shoring (the absence of)"]
+  },
+  {
+    id:"hedger",
+    title:"The Hedger",
+    quadrant:"BETWEEN POSTURES · UNCOMMITTED",
+    priority: 0,
+    triggers: () => true,
+    art:`<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1a2030" stroke-width="0.5" opacity="0.4">
+        <line x1="0" y1="160" x2="800" y2="160"/>
+        <line x1="400" y1="0" x2="400" y2="320"/>
+        <line x1="0" y1="80" x2="800" y2="80"/>
+        <line x1="0" y1="240" x2="800" y2="240"/>
+      </g>
+      <!-- four diverging dashed paths from center -->
+      <g stroke-dasharray="4,5" fill="none" opacity="0.5">
+        <path d="M 400,160 L 200,80" stroke="#10b981" stroke-width="1.4"/>
+        <path d="M 400,160 L 200,240" stroke="#3b82f6" stroke-width="1.4"/>
+        <path d="M 400,160 L 600,80" stroke="#f59e0b" stroke-width="1.4"/>
+        <path d="M 400,160 L 600,240" stroke="#ef3f3f" stroke-width="1.4"/>
+      </g>
+      <!-- endpoint markers (faded — paths not taken) -->
+      <g font-family="JetBrains Mono,monospace" opacity="0.65">
+        <g transform="translate(190,80)">
+          <circle r="9" fill="none" stroke="#10b981" stroke-width="1" stroke-dasharray="2,3"/>
+          <text y="-16" text-anchor="middle" fill="#10b981" font-size="9" letter-spacing="2" font-weight="600">RESILIENT</text>
+        </g>
+        <g transform="translate(190,240)">
+          <circle r="9" fill="none" stroke="#3b82f6" stroke-width="1" stroke-dasharray="2,3"/>
+          <text y="22" text-anchor="middle" fill="#3b82f6" font-size="9" letter-spacing="2" font-weight="600">AGILE</text>
+        </g>
+        <g transform="translate(610,80)">
+          <circle r="9" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2,3"/>
+          <text y="-16" text-anchor="middle" fill="#f59e0b" font-size="9" letter-spacing="2" font-weight="600">SOVEREIGN</text>
+        </g>
+        <g transform="translate(610,240)">
+          <circle r="9" fill="none" stroke="#ef3f3f" stroke-width="1" stroke-dasharray="2,3"/>
+          <text y="22" text-anchor="middle" fill="#ef3f3f" font-size="9" letter-spacing="2" font-weight="600">DEFIANT</text>
+        </g>
+      </g>
+      <!-- ambivalent center ring -->
+      <g transform="translate(400,160)">
+        <circle r="68" fill="none" stroke="#9aa5b8" stroke-width="0.5" opacity="0.35" stroke-dasharray="3,4"/>
+        <circle r="44" fill="none" stroke="#9aa5b8" stroke-width="0.5" opacity="0.45" stroke-dasharray="3,4"/>
+        <circle r="22" fill="#9aa5b8" opacity="0.18"/>
+        <circle r="13" fill="#9aa5b8" opacity="0.5"/>
+        <circle r="7" fill="#9aa5b8"/>
+        <text y="-26" text-anchor="middle" fill="#9aa5b8" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="2" font-weight="600">YOUR LAB</text>
+        <!-- rotating compass needle -->
+        <line x1="-30" y1="0" x2="30" y2="0" stroke="#9aa5b8" stroke-width="0.8" opacity="0.6">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/>
+        </line>
+      </g>
+      <text x="20" y="22" fill="#9aa5b8" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">// FOUR PATHS · NONE TAKEN</text>
+      <text x="780" y="308" text-anchor="end" fill="#9aa5b8" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1.5">COMMITMENT: AMBIGUOUS</text>
+    </svg>`,
+    narrative:`
+      <p>You survived. You did not transform. Each scene pulled you toward a posture; you released the rope before any of them got purchase. The lab arrives at Day 90 in approximately the shape it started — slightly smaller, slightly older, slightly less sure of its own identity than it was before the crisis.</p>
+      <p>The board reads the strategy review and asks the question you were trying to avoid: <em>"what is this company now?"</em> The honest answer is "the same one as before, after a difficult quarter." That is a survivable answer. It is not a strategic one.</p>
+      <p>Hedging looked like risk management. In retrospect it reads as something quieter and harder to defend: an unwillingness to commit while there was still time to be early. The composite of every careful choice was a company that didn't pay the cost of any single posture — and didn't earn the upside of any of them either.</p>
+    `,
+    debrief:`
+      <p>This is the simulation's most uncomfortable ending: the one that doesn't punish you. No catastrophic stat collapse, no enemies made, no irreversible commitment. <em>Just absence.</em> Class 1's "recipe for failure" lecture has a quiet companion lesson: in a critical-infrastructure industry under acute geopolitical shock, the cost of NOT picking a posture is paid in optionality lost, not in headline disaster.</p>
+      <p>The pedagogically interesting question is whether this is what most CEOs actually do under pressure — and whether the simulation's matrix is structured to reward decisiveness in a way the real world doesn't.</p>
+    `,
+    questions:[
+      "<b>If this ending is the most realistic outcome for most CEOs in a real crisis, what does that say about the assumptions baked into Fagan's matrix?</b> Defend either side of that argument.",
+      "<b>Re-read your decision log. Identify the single decision where commitment would have produced a different ending.</b> Why didn't you commit there? What would have had to be true for you to commit?",
+      "<b>What's the cost of optionality preserved?</b> Class 11 frames friend-shoring's cost-benefit explicitly. Apply the same frame to the cost of NOT committing — what was the bill, and who paid it?"
+    ],
+    frameworks:["Class 1: Recipe for Failure (the quiet version)","Class 5: Resilience vs. Agility (uncommitted)","Class 11: Cost-Benefit (of indecision)"]
+  }
+];
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function go(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pickRole(roleKey){
+  STATE.role = roleKey;
+  STATE.stats = { ...ROLES[roleKey].starting };
+  STATE.step = 0;
+  STATE.log = [];
+  STATE.tweetAlignment = { trump:0, xi:0, fagan:0 };
+  STATE.aggressiveCount = 0;
+  STATE.tagCounts = { aggressive:0, cautious:0, adaptive:0, political:0 };
+  STATE.firstFeedShown = false;
+  STATE.shownShocks = [];
+  STATE.shockTimeouts = [];
+  STATE.activeToasts = [];
+  STATE._autoPicked = false;
+  stopTimer();
+  document.getElementById('hud-player').textContent = ROLES[roleKey].name.toUpperCase();
+  document.getElementById('topbar-status').textContent = `// ${ROLES[roleKey].name.toUpperCase()} · DAY 1 OF 90`;
+  renderScene();
+  go('scene');
+}
+
+function renderScene(){
+  const scene = SCENES[STATE.step];
+  if(!scene){ resolveEnding(); return; }
+
+  // timeline (timer now lives in the side panel)
+  const tl = document.getElementById('timeline-bar');
+  const dots = SCENES.map((s,i)=>{
+    const cls = i<STATE.step ? 'done' : (i===STATE.step ? 'active' : '');
+    return `<div class="dot ${cls}"></div>`;
+  }).join('');
+  tl.innerHTML = `<span class="step-label">${scene.day} · ${scene.date}</span> ${dots}`;
+  // Show or hide the side timer panel based on instructor mode
+  const panel = document.getElementById('timer-panel');
+  if(panel) panel.style.display = STATE.instructorMode ? 'none' : '';
+
+  // content
+  const body = (typeof scene.body==='function') ? scene.body(STATE.role) : scene.body;
+  const opts = scene.options.map((o,i)=>`
+    <button class="choice" onclick="choose(${i})">
+      <div class="choice-label">${o.label}</div>
+      <div class="choice-sub">${o.sub}</div>
+      <div class="choice-tag ${o.tag.toLowerCase()}">${o.tag}</div>
+    </button>
+  `).join('');
+
+  // pre-decision tweet feed (with variant resolution)
+  const tweetData = TWEETS[STATE.step];
+  let preFeedHtml = '';
+  if(tweetData){
+    const resolvedTweets = tweetData.pre.map(t => Object.assign({}, t, { text: pickTweetVariant(t) }));
+    preFeedHtml = renderTweetFeed(resolvedTweets, 'pre');
+  }
+
+  // News shocks: in instructor mode (timer disabled), preserve original at-render
+  // 50% chance fire. In default mode, scene loads clean — pop-ins fire mid-timer instead.
+  const renderTimeShock = STATE.instructorMode ? pickNewsShock() : null;
+  const shockStackHtml = `<div id="shock-stack">${renderTimeShock ? renderShockHtml(renderTimeShock) : ''}</div>`;
+
+  document.getElementById('scene-content').innerHTML = `
+    ${shockStackHtml}
+    <div class="news-flash">
+      <div class="news-time">${scene.date}</div>
+      <div class="news-tag">// WIRE FLASH</div>
+      <div class="news-headline">${scene.headline}</div>
+    </div>
+    <div class="scene-body">${body}</div>
+    ${preFeedHtml}
+    <div class="decision-prompt">${scene.prompt}</div>
+    <div class="choices">${opts}</div>
+  `;
+
+  document.getElementById('topbar-status').textContent = `// ${ROLES[STATE.role].name.toUpperCase()} · DAY ${STATE.step*15+1} OF 90`;
+  renderHUD();
+
+  // start the countdown timer (skipped in instructor mode)
+  startTimer();
+
+  // one-time Chatham House banner the first time tweets appear
+  if(!STATE.firstFeedShown && tweetData){
+    STATE.firstFeedShown = true;
+    setTimeout(showChathamBanner, 250);
+  }
+}
+
+function choose(idx){
+  const scene = SCENES[STATE.step];
+  const opt = scene.options[idx];
+  const choiceTag = opt.tag.toLowerCase();
+  // stop the countdown timer
+  stopTimer();
+  // apply deltas
+  Object.keys(opt.deltas).forEach(k=>{
+    STATE.stats[k] = clamp(STATE.stats[k] + opt.deltas[k]);
+  });
+  // log (mark auto-picked entries clearly)
+  const autoTag = STATE._autoPicked ? ' (time expired — auto-selected)' : '';
+  STATE.log.push({
+    day: scene.day,
+    label: opt.log.label + autoTag,
+    sub: opt.log.sub,
+    framework: opt.framework
+  });
+
+  // alignment tracker — increment any actor whose pre-tweet matched the choice tag
+  const tweetData = TWEETS[STATE.step];
+  if(tweetData){
+    tweetData.pre.forEach(t => {
+      if(t.tag === choiceTag) STATE.tweetAlignment[t.actor]++;
+    });
+  }
+
+  // tag-count tracking — drives ending selection
+  STATE.tagCounts[choiceTag] = (STATE.tagCounts[choiceTag] || 0) + 1;
+  if(choiceTag === 'aggressive') STATE.aggressiveCount++;
+
+  // reaction tweets keyed to the choice tag
+  const reactions = tweetData && tweetData.reactions[choiceTag] ? tweetData.reactions[choiceTag] : [];
+  const reactionHtml = renderTweetFeed(reactions, 'reaction');
+
+  // show consequence + reactions then advance
+  const consequenceHtml = `
+    <div class="consequence">
+      <div class="conseq-tag">// CONSEQUENCE</div>
+      <p>${opt.log.sub}</p>
+      <span class="framework-cite">${opt.framework}</span>
+    </div>
+    ${reactionHtml}
+    <div class="scene-actions">
+      <div></div>
+      <button class="btn btn-arrow" onclick="advance()">Continue</button>
+    </div>
+  `;
+  document.getElementById('scene-content').insertAdjacentHTML('beforeend', consequenceHtml);
+  // disable choices
+  document.querySelectorAll('.choice').forEach(c=>{c.disabled=true; c.style.opacity=.4; c.style.pointerEvents='none'});
+  // animate stat deltas
+  renderHUD(opt.deltas);
+}
+
+function advance(){
+  STATE.step++;
+  renderScene();
+}
+
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+function renderHUD(deltas){
+  const html = STAT_DEFS.map(d=>{
+    const v = STATE.stats[d.key];
+    const cls = v<35 ? 'low' : v<65 ? 'med' : '';
+    const delta = deltas && deltas[d.key];
+    const deltaHtml = delta ? `<span class="delta ${delta>0?'up':'down'}">${delta>0?'+':''}${delta}</span>` : '';
+    return `
+      <div class="hud-stat">
+        <div class="row"><span class="name">${d.label}</span><span class="val">${v}${deltaHtml}</span></div>
+        <div class="bar"><div class="bar-fill ${cls}" style="width:${v}%"></div></div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('hud-stats').innerHTML = html;
+}
+
+function resolveEnding(){
+  // pick highest-priority ending among all that match the player's profile
+  const matches = ENDINGS.filter(e => e.triggers(STATE.stats));
+  matches.sort((a,b) => (b.priority || 0) - (a.priority || 0));
+  const chosen = matches[0] || ENDINGS.find(e => e.id === 'hedger') || ENDINGS[0];
+  paintEnding(chosen);
+  go('ending');
+}
+
+function paintEnding(e){
+  document.getElementById('ending-art').innerHTML = e.art || '';
+  document.getElementById('ending-title').textContent = e.title;
+  document.getElementById('ending-quadrant').textContent = e.quadrant;
+  document.getElementById('ending-narrative').innerHTML = e.narrative;
+  document.getElementById('ending-debrief').innerHTML = e.debrief;
+  document.getElementById('ending-questions').innerHTML = e.questions.map(q=>`<li>${q}</li>`).join('');
+  document.getElementById('ending-frameworks').innerHTML = e.frameworks.map(f=>`<span>${f}</span>`).join('');
+
+  // scores
+  const scoreHtml = STAT_DEFS.map(d=>{
+    const v = STATE.stats[d.key];
+    const cls = v>=70?'high':v>=45?'med':'low';
+    return `<div class="score-row"><span class="name">${d.label}</span><span class="val ${cls}">${v} / 100</span></div>`;
+  }).join('');
+  document.getElementById('ending-scores').innerHTML = scoreHtml;
+
+  // log
+  document.getElementById('ending-log').innerHTML = STATE.log.map(l=>`
+    <div class="log-entry">
+      <div class="day">${l.day.toUpperCase()}</div>
+      <div class="pick"><b>${l.label}</b>${l.sub}</div>
+    </div>
+  `).join('');
+
+  // alignment tracker (post-game reveal)
+  document.getElementById('ending-alignment').innerHTML = renderAlignmentTracker();
+
+  document.getElementById('topbar-status').textContent = `// ${ROLES[STATE.role||'openai'].name.toUpperCase()} · DEBRIEF`;
+}
+
+function renderAlignmentTracker(){
+  const a = STATE.tweetAlignment || { trump:0, xi:0, fagan:0 };
+  const total = SCENES.length; // 6 scenes
+  const max = Math.max(a.trump, a.xi, a.fagan);
+  const dominant = max === 0 ? null
+    : (a.fagan === max ? 'fagan'
+    : (a.trump === max ? 'trump' : 'xi'));
+
+  const cellHtml = (key, label) => {
+    const isDom = dominant === key && max > 0;
+    const actor = ACTORS[key];
+    const badges = (actor.badges || []).map(b => BADGES[b] || '').join('');
+    return `<div class="alignment-cell${isDom?' dominant':''}">
+      <div class="alignment-avatar"><img src="${actor.photo}" alt="${actor.name}"/></div>
+      <div class="info">
+        <div class="name">${actor.handle} ${badges}</div>
+        <div class="count">${a[key]}<span class="of"> / ${total}</span></div>
+      </div>
+    </div>`;
+  };
+
+  let prompt = '';
+  if(max === 0){
+    prompt = `Across six decisions, you didn't consistently align with any of the three voices in the feed. <b>Class question:</b> is that independence — or indecision? How would you tell the difference from the outside?`;
+  } else if(dominant === 'trump'){
+    prompt = `You aligned with <b>${ACTORS.trump.handle}</b> ${a.trump} of ${total} times — more than with the professor or the PRC voice. <b>Class question:</b> what does it tell us that the loudest, most aggressive voice in the feed had the most influence on a frontier-AI CEO under pressure? Is that the same dynamic that produces real-world supply chain decisions?`;
+  } else if(dominant === 'xi'){
+    prompt = `You aligned with <b>${ACTORS.xi.handle}</b> ${a.xi} of ${total} times — more than the professor or POTUS. <b>Class question:</b> the PRC voice was framed as "stability," but it was pulling toward NOT diversifying away from Taiwan. Did the framing work on you? What does that say about persuasion under crisis?`;
+  } else {
+    prompt = `You aligned with <b>${ACTORS.fagan.handle}</b> ${a.fagan} of ${total} times — more than either political voice. <b>Class question:</b> in a real crisis, the academic voice rarely has the room. What conditions in this simulation made the framework-anchored advice land — and which of those conditions are absent in actual decision-making environments?`;
+  }
+
+  return `<div class="alignment-tracker">
+    <h4>// WHO DID YOU LISTEN TO?</h4>
+    <div class="tracker-sub">Each pre-decision tweet was tagged with a recommended posture. We tracked which voice you sided with, scene by scene.</div>
+    <div class="alignment-grid">
+      ${cellHtml('trump','Donald J. Trump')}
+      ${cellHtml('xi','Xi Jinping')}
+      ${cellHtml('fagan','Mark Fagan')}
+    </div>
+    <div class="alignment-prompt">${prompt}</div>
+  </div>`;
+}
+
+function restart(){
+  stopTimer();
+  STATE.role=null; STATE.step=0; STATE.stats={}; STATE.log=[];
+  STATE.tweetAlignment = { trump:0, xi:0, fagan:0 };
+  STATE.aggressiveCount = 0;
+  STATE.tagCounts = { aggressive:0, cautious:0, adaptive:0, political:0 };
+  STATE.firstFeedShown = false;
+  STATE.shownShocks = [];
+  STATE.shockTimeouts = [];
+  STATE.activeToasts = [];
+  STATE._autoPicked = false;
+  document.getElementById('topbar-status').textContent = '// CRISIS SIMULATION · v1.0';
+  go('title');
+}
+
+// Image loader with three strategies in order:
+//   1. Check localStorage cache (set by previous drag-and-drop)
+//   2. Try the data-basename + multiple formats (jpg/jpeg/png/webp, both cases)
+//   3. Listen for drag-and-drop on the parent container — drop an image to set it
+// The parent container picks up the .has-image class once an image is loaded,
+// which hides the "Drag photo here" hint.
+(function setupImageDropZones(){
+  const STORAGE_PREFIX = 'taiwan_shock_img_';
+
+  function markLoaded(img){
+    const parent = img.closest('.role-photo, .hero-graphic');
+    if(parent) parent.classList.add('has-image');
+    img.style.display = '';
+  }
+  function markUnloaded(img){
+    const parent = img.closest('.role-photo, .hero-graphic');
+    if(parent) parent.classList.remove('has-image');
+    img.style.display = 'none';
+  }
+
+  function tryFormats(img, basename, done){
+    const formats = ['jpg','jpeg','png','webp','JPG','JPEG','PNG','WEBP'];
+    let i = 0;
+    function next(){
+      if(i >= formats.length){ markUnloaded(img); done && done(false); return; }
+      img.onerror = next;
+      img.onload = () => { img.onerror = null; markLoaded(img); done && done(true); };
+      img.src = basename + '.' + formats[i++];
+    }
+    next();
+  }
+
+  function loadFromCache(img, basename){
+    try{
+      const cached = localStorage.getItem(STORAGE_PREFIX + basename);
+      if(cached){
+        img.onerror = () => { markUnloaded(img); };
+        img.onload = () => { markLoaded(img); };
+        img.src = cached;
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+
+  function setupDrop(img, basename){
+    const container = img.closest('.role-photo, .hero-graphic');
+    if(!container) return;
+
+    container.addEventListener('dragenter', e => { e.preventDefault(); container.classList.add('drop-active'); });
+    container.addEventListener('dragover',  e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    container.addEventListener('dragleave', e => { if(e.target === container) container.classList.remove('drop-active'); });
+    container.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      container.classList.remove('drop-active');
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if(!file){ return; }
+      if(!file.type || !file.type.startsWith('image/')){
+        alert("That doesn't look like an image. Try a JPG or PNG (HEIC files won't work in browsers — you'll need to convert them first).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        img.onerror = () => { markUnloaded(img); };
+        img.onload  = () => { markLoaded(img); };
+        img.src = dataUrl;
+        try{ localStorage.setItem(STORAGE_PREFIX + basename, dataUrl); }
+        catch(err){ console.warn('Could not persist image:', err); }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function init(){
+    document.querySelectorAll('img[data-basename]').forEach(img => {
+      const basename = img.dataset.basename;
+      // 1) Try cache first
+      const cached = loadFromCache(img, basename);
+      // 2) If no cache, try filesystem with format fallback
+      if(!cached) tryFormats(img, basename);
+      // 3) Always wire up drag-drop
+      setupDrop(img, basename);
+    });
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+function loadDemoEnding(){
+  STATE.role='openai';
+  STATE.stats={ compute:82, cash:62, board:74, usg:80, customer:88 };
+  STATE.tweetAlignment = { trump:1, xi:1, fagan:4 };
+  STATE.aggressiveCount = 1;
+  STATE.tagCounts = { aggressive:1, cautious:1, adaptive:3, political:1 };
+  STATE.log = [
+    {day:"Day 1", label:"Called Washington first", sub:"Requested an emergency BIS/NSC convene. You're now part of the official response architecture."},
+    {day:"Day 7", label:"Joint petition to Commerce", sub:"You and partner co-signed a request for DPA priority. USG now in the loop."},
+    {day:"Day 21", label:"Greenlit distillation strategy", sub:"40% smaller model. Customers actually like it. Frontier crown deferred."},
+    {day:"Day 45", label:"Coalition letter", sub:"Co-signed industry-wide DPA proposal. Shared rationing framework."},
+    {day:"Day 60", label:"Samsung-TX qualification", sub:"Committed multi-year engineering effort to qualify Samsung-TX node. Real diversification."},
+    {day:"Day 90", label:"Framed as resilience win", sub:"Closing narrative emphasized stockpiles and structural redundancy."}
+  ];
+  paintEnding(ENDINGS.find(e => e.id === 'friend-shored') || ENDINGS[0]);
+}
+</script>
+</body>
+</html>
